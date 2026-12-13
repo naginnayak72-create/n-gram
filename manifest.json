@@ -1,14 +1,19 @@
 {
   "name": "N-gram",
   "short_name": "N-gram",
-  "start_url": "/n-gram/index.html",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#09090b",
   "theme_color": "#09090b",
   "icons": [
     {
-      "src": "https://naginnayak72-create.github.io/n-gram/IMG_20261213_193651.jpg",
+      "src": "./IMG_20261213_193651.jpg",
       "sizes": "512x512",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "./IMG_20261213_193651.jpg",
+      "sizes": "192x192",
       "type": "image/jpeg"
     }
   ]
