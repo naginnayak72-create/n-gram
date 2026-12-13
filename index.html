@@ -1,1 +1,205 @@
-index.html
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>N-gram</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f3f4f6; color: #111827; }
+    header { background: #2563eb; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 20px; }
+    .container { max-width: 540px; margin: 16px auto; padding: 0 12px; }
+    .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    input, textarea, button { width: 100%; padding: 10px 12px; margin-top: 8px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 15px; }
+    button { background: #2563eb; color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #4b5563; }
+    button.danger { background: #dc2626; width: auto; padding: 6px 10px; font-size: 13px; }
+    .row { display: flex; gap: 8px; }
+    .hidden { display: none; }
+    .post { border-bottom: 1px solid #e5e7eb; padding: 10px 0; }
+    .post:last-child { border-bottom: none; }
+    .meta { font-size: 12px; color: #6b7280; display: flex; justify-content: space-between; align-items: center; }
+    .badge { background: #dbeafe; color: #1d4ed8; padding: 2px 8px; border-radius: 999px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>N-gram</h1>
+    <div style="display:flex; gap:8px;">
+      <button id="ownerBtn" style="width:auto; padding:6px 10px; background:#1e40af; font-size:13px;">Owner</button>
+      <button id="logoutBtn" class="hidden" style="width:auto; padding:6px 10px; background:#dc2626; font-size:13px;">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="authCard" class="card">
+      <h3 style="margin-top:0;">Login / Sign Up</h3>
+      <input id="usernameInput" placeholder="Username (યુઝરનેમ)" />
+      <input id="passwordInput" type="password" placeholder="Password (પાસવર્ડ)" />
+      <div class="row">
+        <button id="loginBtn">Login</button>
+        <button id="signupBtn" class="secondary">Sign Up</button>
+      </div>
+    </div>
+
+    <div id="appSection" class="hidden">
+      <div class="card">
+        <div>Logged in as: <strong id="currentUserLabel"></strong></div>
+        <textarea id="postInput" rows="3" placeholder="કંઈક નવું લખો..."></textarea>
+        <button id="postBtn">Post કરો</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Live Feed</h3>
+        <div id="feedList">લોડ થઈ રહ્યું છે...</div>
+      </div>
+    </div>
+
+    <div id="ownerPanel" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">Owner Panel</h3>
+        <span class="badge">PIN: 982510</span>
+      </div>
+      <p style="font-size:13px; color:#4b5563;">બધા યુઝર્સ અને પોસ્ટ્સ અહીંથી મેનેજ કરો:</p>
+      <div id="ownerUsersList"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, getDocs, deleteDoc, doc,
+      query, orderBy, onSnapshot, where, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCB156EnBwgIo5k7X15d5r17",
+      authDomain: "n-gram-3d7cf.firebaseapp.com",
+      projectId: "n-gram-3d7cf",
+      storageBucket: "n-gram-3d7cf.firebasestorage.app",
+      messagingSenderId: "1046902292846",
+      appId: "1:1046902292846:web:f8c0634975aebd0c50017f",
+      measurementId: "G-7PRR20Y6K2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const OWNER_PIN = "982510";
+    let currentUser = localStorage.getItem("ngram_user") || "";
+    let isOwner = false;
+
+    const authCard = document.getElementById("authCard");
+    const appSection = document.getElementById("appSection");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const currentUserLabel = document.getElementById("currentUserLabel");
+    const feedList = document.getElementById("feedList");
+    const ownerPanel = document.getElementById("ownerPanel");
+
+    function updateUI() {
+      if (currentUser) {
+        authCard.classList.add("hidden");
+        appSection.classList.remove("hidden");
+        logoutBtn.classList.remove("hidden");
+        currentUserLabel.textContent = currentUser;
+        listenPosts();
+      } else {
+        authCard.classList.remove("hidden");
+        appSection.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("signupBtn").onclick = async () => {
+      const u = document.getElementById("usernameInput").value.trim();
+      const p = document.getElementById("passwordInput").value.trim();
+      if (!u || !p) return alert("યુઝરનેમ અને પાસવર્ડ બંને લખો!");
+      const q = query(collection(db, "users"), where("username", "==", u));
+      const snap = await getDocs(q);
+      if (!snap.empty) return alert("આ યુઝરનેમ પહેલેથી લેવાયેલું છે!");
+      await addDoc(collection(db, "users"), { username: u, password: p, createdAt: serverTimestamp() });
+      currentUser = u;
+      localStorage.setItem("ngram_user", u);
+      updateUI();
+    };
+
+    document.getElementById("loginBtn").onclick = async () => {
+      const u = document.getElementById("usernameInput").value.trim();
+      const p = document.getElementById("passwordInput").value.trim();
+      if (!u || !p) return alert("યુઝરનેમ અને પાસવર્ડ બંને લખો!");
+      const q = query(collection(db, "users"), where("username", "==", u), where("password", "==", p));
+      const snap = await getDocs(q);
+      if (snap.empty) return alert("ખોટું યુઝરનેમ અથવા પાસવર્ડ!");
+      currentUser = u;
+      localStorage.setItem("ngram_user", u);
+      updateUI();
+    };
+
+    logoutBtn.onclick = () => {
+      currentUser = "";
+      localStorage.removeItem("ngram_user");
+      updateUI();
+    };
+
+    document.getElementById("postBtn").onclick = async () => {
+      const text = document.getElementById("postInput").value.trim();
+      if (!text) return;
+      await addDoc(collection(db, "posts"), {
+        author: currentUser,
+        text,
+        createdAt: serverTimestamp()
+      });
+      document.getElementById("postInput").value = "";
+    };
+
+    function listenPosts() {
+      const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        feedList.innerHTML = "";
+        if (snapshot.empty) {
+          feedList.innerHTML = "<p style='color:#6b7280;'>હજુ કોઈ પોસ્ટ નથી.</p>";
+          return;
+        }
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          const div = document.createElement("div");
+          div.className = "post";
+          div.innerHTML = `
+            <div class="meta">
+              <strong>@${data.author}</strong>
+              ${(isOwner || data.author === currentUser) ? `<button class="danger" data-id="${docSnap.id}">Delete</button>` : ""}
+            </div>
+            <p style="margin:6px 0 0;">${data.text}</p>
+          `;
+          const delBtn = div.querySelector("button");
+          if (delBtn) {
+            delBtn.onclick = () => deleteDoc(doc(db, "posts", docSnap.id));
+          }
+          feedList.appendChild(div);
+        });
+      });
+    }
+
+    document.getElementById("ownerBtn").onclick = async () => {
+      const pin = prompt("Owner PIN નાખો:");
+      if (pin !== OWNER_PIN) return alert("ખોટો PIN!");
+      isOwner = true;
+      ownerPanel.classList.remove("hidden");
+      if (currentUser) listenPosts();
+      const usersSnap = await getDocs(collection(db, "users"));
+      const list = document.getElementById("ownerUsersList");
+      list.innerHTML = "";
+      usersSnap.forEach((uDoc) => {
+        const u = uDoc.data();
+        const row = document.createElement("div");
+        row.className = "post";
+        row.innerHTML = `<div class="meta"><span>User: <strong>${u.username}</strong> (Pass: ${u.password})</span></div>`;
+        list.appendChild(row);
+      });
+    };
+
+    updateUI();
+  </script>
+</body>
+</html>
