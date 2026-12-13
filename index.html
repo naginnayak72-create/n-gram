@@ -6,105 +6,145 @@
   <title>N-gram</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; background: #09090b; color: #fff; padding-bottom: 76px; overflow-x: hidden; }
+    body { margin: 0; background: #09090b; color: #fff; padding-bottom: 72px; overflow-x: hidden; }
     .hidden { display: none !important; }
-    header { position: sticky; top: 0; z-index: 40; background: rgba(9,9,11,.94); backdrop-filter: blur(12px); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f1f23; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .app-icon { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg,#1e1b4b,#4c1d95); border: 1px solid rgba(236,72,153,.45); display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 0 14px rgba(168,85,247,.35); }
-    .app-icon span:first-child { font-size: 19px; font-weight: 900; line-height: 1; background: linear-gradient(135deg,#38bdf8,#e879f9,#fb7185); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .app-icon span:last-child { font-size: 6.5px; color: #e4e4e7; font-weight: 700; }
-    .brand h1 { margin: 0; font-size: 21px; font-weight: 800; }
-    .header-right { display: flex; align-items: center; gap: 8px; }
-    .icon-btn { background: none; border: none; color: #fff; padding: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .drawer-backdrop, .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 60; display: flex; justify-content: flex-end; }
+    header { position: sticky; top: 0; z-index: 40; background: rgba(9,9,11,.96); backdrop-filter: blur(12px); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f1f23; }
+    .head-left, .head-right { display: flex; align-items: center; gap: 10px; }
+    .brand-center { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .app-icon { width: 32px; height: 32px; border-radius: 9px; background: radial-gradient(circle at 25% 20%,#4f46e5,#1e1b4b 65%,#09090b); border: 1.5px solid rgba(236,72,153,.7); display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 0 12px rgba(236,72,153,.4); }
+    .app-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .app-icon span { font-size: 17px; font-weight: 900; background: linear-gradient(135deg,#38bdf8,#e879f9,#fb7185); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .brand-center h1 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: .2px; }
+    .icon-btn { background: none; border: none; color: #fff; padding: 5px; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
+    .drawer-backdrop, .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.78); z-index: 60; display: flex; justify-content: flex-end; }
     .modal-backdrop { justify-content: center; align-items: flex-end; }
-    .drawer-panel { width: 270px; height: 100%; background: #121215; border-left: 1px solid #27272a; padding: 20px 16px; display: flex; flex-direction: column; gap: 8px; }
-    .sheet-panel { width: 100%; max-width: 500px; max-height: 75vh; background: #141417; border-top: 1px solid #27272a; border-radius: 22px 22px 0 0; padding: 18px 16px; display: flex; flex-direction: column; }
-    .drawer-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: #18181b; border: 1px solid #27272a; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; }
-    .live-dot { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444; }
-    .container { max-width: 500px; margin: 0 auto; padding: 12px 14px; }
-    .auth-box, .card-dark { background: #141417; border: 1px solid #27272a; border-radius: 18px; padding: 18px; margin-bottom: 14px; }
+    .drawer-panel { width: 275px; height: 100%; background: #121215; border-left: 1px solid #27272a; padding: 20px 16px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+    .sheet-panel { width: 100%; max-width: 500px; max-height: 82vh; overflow-y: auto; background: #141417; border-top: 1px solid #27272a; border-radius: 22px 22px 0 0; padding: 18px 16px; display: flex; flex-direction: column; }
+    .drawer-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: #18181b; border: 1px solid #27272a; color: #fff; font-size: 14.5px; font-weight: 600; cursor: pointer; text-align: left; }
+    .container { max-width: 500px; margin: 0 auto; padding: 10px 12px; }
+    .auth-box, .card-dark { background: #141417; border: 1px solid #27272a; border-radius: 18px; padding: 16px; margin-bottom: 14px; }
     .auth-box { margin-top: 24px; text-align: center; }
-    input, textarea, select { width: 100%; padding: 12px 14px; margin-top: 10px; border-radius: 12px; background: #1f1f23; border: 1px solid #3f3f46; color: #fff; font-size: 15px; outline: none; }
-    .btn-grad { width: 100%; padding: 13px; margin-top: 14px; border-radius: 12px; border: none; background: linear-gradient(90deg,#6366f1,#ec4899); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
-    .btn-dark { width: 100%; padding: 12px; margin-top: 10px; border-radius: 12px; background: #27272a; border: 1px solid #3f3f46; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
-    .btn-mini { padding: 6px 12px; border-radius: 8px; border: none; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .search-bar { display: flex; align-items: center; gap: 10px; background: #18181b; border: 1px solid #27272a; border-radius: 14px; padding: 4px 14px; margin-bottom: 12px; }
-    .search-bar input { margin: 0; padding: 9px 0; background: transparent; border: none; }
-    .tags-row, .creators-row, .fx-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
-    .tags-row::-webkit-scrollbar, .creators-row::-webkit-scrollbar, .fx-row::-webkit-scrollbar { display: none; }
-    .tag-chip, .fx-chip { background: #18181b; border: 1px solid #27272a; color: #e4e4e7; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
-    .tag-chip.active, .fx-chip.active { background: #ec4899; border-color: #ec4899; color: #fff; }
-    .sec-head { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 10px; }
-    .sec-head h3 { margin: 0; font-size: 16px; font-weight: 700; }
-    .sec-head span { font-size: 13px; color: #a1a1aa; }
-    .creators-row { gap: 14px; }
-    .creator-item { display: flex; flex-direction: column; align-items: center; min-width: 72px; cursor: pointer; }
-    .story-ring { width: 66px; height: 66px; border-radius: 50%; padding: 3px; background: linear-gradient(135deg,#06b6d4,#8b5cf6,#ec4899); display: flex; align-items: center; justify-content: center; }
-    .story-inner { width: 100%; height: 100%; border-radius: 50%; background: linear-gradient(135deg,#1e293b,#312e81); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; }
-    .creator-name { font-size: 12px; color: #d4d4d8; margin-top: 6px; max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    input, textarea, select { width: 100%; padding: 11px 14px; margin-top: 9px; border-radius: 12px; background: #1f1f23; border: 1px solid #3f3f46; color: #fff; font-size: 14.5px; outline: none; }
+    .btn-grad { width: 100%; padding: 12px; margin-top: 12px; border-radius: 12px; border: none; background: linear-gradient(90deg,#6366f1,#ec4899); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .btn-dark { width: 100%; padding: 11px; margin-top: 9px; border-radius: 12px; background: #27272a; border: 1px solid #3f3f46; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-mini { padding: 5px 10px; border-radius: 8px; border: none; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .creators-row, .tags-row, .fx-row { display: flex; gap: 12px; overflow-x: auto; padding: 6px 2px 10px; scrollbar-width: none; }
+    .creators-row::-webkit-scrollbar, .tags-row::-webkit-scrollbar, .fx-row::-webkit-scrollbar { display: none; }
+    .creator-item { display: flex; flex-direction: column; align-items: center; min-width: 68px; cursor: pointer; }
+    .story-ring { width: 62px; height: 62px; border-radius: 50%; padding: 2.5px; background: linear-gradient(135deg,#06b6d4,#8b5cf6,#ec4899); display: flex; align-items: center; justify-content: center; }
+    .story-inner { width: 100%; height: 100%; border-radius: 50%; background: linear-gradient(135deg,#1e293b,#312e81); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; }
+    .creator-name { font-size: 11.5px; color: #d4d4d8; margin-top: 5px; max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ig-post { background: #09090b; border-bottom: 1px solid #1f1f23; padding-bottom: 14px; margin-bottom: 14px; }
+    .ig-post-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 4px; }
+    .ig-user-link { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+    .ig-avatar-sm { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg,#6366f1,#ec4899); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; }
+    .badge-pin { background: #2563eb; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 6px; font-weight: 700; }
+    .badge-viral { background: linear-gradient(90deg,#f59e0b,#ef4444); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 6px; font-weight: 700; }
+    .ig-media-box { position: relative; width: 100%; min-height: 290px; max-height: 440px; border-radius: 14px; overflow: hidden; background: linear-gradient(145deg,#1e1b4b,#18181b,#31102f); display: flex; align-items: center; justify-content: center; border: 1px solid #27272a; }
+    .ig-media-box img, .ig-media-box video { width: 100%; max-height: 440px; object-fit: cover; display: block; }
+    .ig-text-poster { padding: 28px 20px; text-align: center; font-size: 19px; font-weight: 700; line-height: 1.45; }
+    .ig-mute-badge { position: absolute; right: 12px; bottom: 12px; background: rgba(0,0,0,.7); border: 1px solid rgba(255,255,255,.2); color: #fff; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; }
+    .ig-tag-badge { position: absolute; left: 12px; bottom: 12px; background: rgba(0,0,0,.7); color: #fff; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer; }
+    .ig-actions-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 4px 6px; }
+    .ig-actions-left { display: flex; align-items: center; gap: 16px; }
+    .ig-act-btn { background: none; border: none; color: #fff; display: flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 700; padding: 0; cursor: pointer; }
+    .ig-liked-by { font-size: 13px; color: #e4e4e7; padding: 2px 4px; }
+    .ig-caption { font-size: 14px; padding: 4px 4px 2px; line-height: 1.4; }
+    .ig-time { font-size: 11px; color: #71717a; padding: 2px 4px; }
+    .profile-music-bar { background: linear-gradient(90deg,#1e1b4b,#31102f); border: 1px solid rgba(236,72,153,.45); border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .spin-disc { width: 28px; height: 28px; min-width: 28px; border-radius: 50%; background: conic-gradient(#ec4899,#6366f1,#38bdf8,#ec4899); display: flex; align-items: center; justify-content: center; font-size: 12px; animation: spin 4s linear infinite; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
     .reels-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; margin-top: 6px; }
     .reel-card { position: relative; aspect-ratio: 9/15; border-radius: 10px; overflow: hidden; background: #18181b; border: 1px solid #27272a; display: flex; flex-direction: column; justify-content: space-between; padding: 8px; cursor: pointer; }
-    .reel-bg-1 { background: linear-gradient(160deg,#1e1b4b,#09090b); }
-    .reel-bg-2 { background: linear-gradient(160deg,#0284c7,#16a34a 65%,#be185d); }
-    .reel-bg-3 { background: linear-gradient(160deg,#31102f,#09090b); }
+    .feed-card { position: relative; height: 74vh; min-height: 460px; border-radius: 20px; overflow: hidden; border: 1px solid #27272a; margin-bottom: 16px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; user-select: none; background: linear-gradient(160deg,#1e1b4b,#09090b); }
+    .feed-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+    .feed-overlay { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+    .feed-actions { position: absolute; right: 10px; bottom: 14px; z-index: 5; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .act-pill { background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.18); color: #fff; width: 46px; height: 46px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .music-pill { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; background: rgba(0,0,0,.68); border: 1px solid rgba(236,72,153,.5); padding: 6px 12px; border-radius: 999px; font-size: 12px; color: #f4f4f5; cursor: pointer; max-width: calc(100% - 58px); }
+    .tap-indicator { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: rgba(0,0,0,.72); color: #fff; padding: 14px 20px; border-radius: 999px; font-size: 26px; pointer-events: none; opacity: 0; transition: opacity .25s ease; z-index: 10; }
+    .tap-indicator.show { opacity: 1; }
     .fx-neon { filter: saturate(1.8) contrast(1.15); box-shadow: inset 0 0 22px rgba(236,72,153,.65); }
     .fx-retro { filter: sepia(.45) contrast(1.1); }
     .fx-warm { filter: hue-rotate(-15deg) saturate(1.4); }
     .fx-bw { filter: grayscale(1) contrast(1.2); }
-    .reel-top, .reel-bottom { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; }
-    .reel-text { font-size: 11.5px; font-weight: 600; color: #f4f4f5; text-shadow: 0 1px 4px rgba(0,0,0,.9); word-break: break-word; }
-    .feed-card { position: relative; height: 74vh; min-height: 460px; border-radius: 20px; overflow: hidden; border: 1px solid #27272a; margin-bottom: 16px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; user-select: none; }
-    .feed-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
-    .feed-overlay { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
-    .tap-indicator { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: rgba(0,0,0,.72); color: #fff; padding: 14px 20px; border-radius: 999px; font-size: 26px; pointer-events: none; opacity: 0; transition: opacity .25s ease; z-index: 10; }
-    .tap-indicator.show { opacity: 1; }
-    .feed-actions { position: absolute; right: 10px; bottom: 14px; z-index: 5; display: flex; flex-direction: column; gap: 10px; align-items: center; }
-    .act-pill { background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.18); color: #fff; width: 46px; height: 46px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .music-pill { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; background: rgba(0,0,0,.68); border: 1px solid rgba(236,72,153,.5); padding: 6px 12px; border-radius: 999px; font-size: 12px; color: #f4f4f5; cursor: pointer; max-width: calc(100% - 58px); }
-    .spin-disc { width: 22px; height: 22px; min-width: 22px; border-radius: 50%; background: conic-gradient(#ec4899,#6366f1,#38bdf8,#ec4899); display: flex; align-items: center; justify-content: center; font-size: 10px; animation: spin 4s linear infinite; }
-    @keyframes spin { 100% { transform: rotate(360deg); } }
-    .live-card { background: linear-gradient(135deg,#450a0a,#18181b); border: 1px solid #dc2626; border-radius: 16px; padding: 14px; margin-bottom: 14px; }
-    .live-badge { background: #dc2626; color: #fff; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; }
-    .stats-row { display: flex; justify-content: space-around; margin: 14px 0; padding: 10px 0; border-top: 1px solid #27272a; border-bottom: 1px solid #27272a; }
-    .stat-box strong { display: block; font-size: 18px; }
-    .stat-box span { font-size: 12px; color: #a1a1aa; }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 45; background: #09090b; border-top: 1px solid #1f1f23; display: flex; justify-content: space-around; align-items: center; height: 68px; padding: 0 4px; }
-    .nav-item { background: none; border: none; color: #71717a; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; cursor: pointer; width: 64px; padding: 0; }
+    .tag-chip, .fx-chip { background: #18181b; border: 1px solid #27272a; color: #e4e4e7; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .tag-chip.active, .fx-chip.active { background: #ec4899; border-color: #ec4899; color: #fff; }
+    .search-bar { display: flex; align-items: center; gap: 10px; background: #18181b; border: 1px solid #27272a; border-radius: 14px; padding: 4px 14px; margin-bottom: 10px; }
+    .search-bar input { margin: 0; padding: 9px 0; background: transparent; border: none; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px; }
+    .sec-head h3 { margin: 0; font-size: 15.5px; font-weight: 700; }
+    .chat-row { display: flex; align-items: center; justify-content: space-between; padding: 12px; border-bottom: 1px solid #27272a; cursor: pointer; }
+    .chat-row:active { background: #1f1f23; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 45; background: #09090b; border-top: 1px solid #1f1f23; display: flex; justify-content: space-around; align-items: center; height: 60px; }
+    .nav-item { position: relative; background: none; border: none; color: #71717a; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; width: 56px; height: 48px; }
     .nav-item.active { color: #fff; }
-    .nav-dot { width: 5px; height: 5px; border-radius: 50%; background: #ec4899; margin-top: 1px; }
-    .plus-btn { width: 50px; height: 50px; border-radius: 16px; border: none; background: linear-gradient(135deg,#38bdf8,#a855f7,#ec4899); color: #09090b; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 18px rgba(168,85,247,.55); cursor: pointer; }
-    .profile-mini { width: 24px; height: 24px; border-radius: 50%; background: #38bdf8; color: #09090b; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .nav-badge { position: absolute; top: 4px; right: 6px; background: #ef4444; color: #fff; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 999px; }
+    .profile-mini { width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg,#38bdf8,#ec4899); color: #fff; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 1.5px solid #fff; }
   </style>
 </head><body>
   <audio id="globalAudioPlayer" loop></audio>
 
   <header>
-    <div class="brand">
-      <div class="app-icon"><span>N</span><span>N-gram</span></div>
-      <h1>N-gram</h1>
+    <div class="head-left">
+      <button class="icon-btn" id="topPlusBtn" title="નવી પોસ્ટ/રીલ">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
     </div>
-    <div class="header-right">
-      <button class="icon-btn" id="globalMuteBtn"><span id="muteIconText" style="font-size:18px;">🔊</span></button>
-      <button class="icon-btn" id="topChatBtn"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
-      <button class="icon-btn" id="topSearchBtn"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
-      <button class="icon-btn" id="menuBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+    <div class="brand-center" id="headerBrandBtn">
+      <div class="app-icon" id="headerAppIcon"><span>N</span></div>
+      <h1 id="headerAppName">N-gram</h1>
+      <span style="font-size:12px;color:#a1a1aa;">⌄</span>
+    </div>
+    <div class="head-right">
+      <button class="icon-btn" id="topActivityBtn" title="નોટિફિકેશન">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </button>
+      <button class="icon-btn" id="menuBtn" title="મેનૂ">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
     </div>
   </header>
 
   <div id="drawerBackdrop" class="drawer-backdrop hidden">
     <div class="drawer-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong style="font-size:18px;">મેનૂ & ઓપ્શન્સ</strong>
+        <strong style="font-size:18px;">મેનૂ & સેટિંગ્સ</strong>
         <button id="closeDrawerBtn" class="icon-btn" style="font-size:20px;">✕</button>
       </div>
-      <button class="drawer-item" id="menuLiveBtn"><span class="live-dot"></span> 🔴 લાઇવ જાઓ / Live જુઓ</button>
+      <button class="drawer-item" id="menuEditProfileBtn">✏️ આઈડી નામ & યુઝરનેમ બદલો</button>
+      <button class="drawer-item" id="menuProfileMusicBtn">🎵 પ્રોફાઇલ ટોચ પર મ્યુઝિક લગાવો</button>
       <button class="drawer-item" id="menuStoryBtn">⭕ નવી સ્ટોરી મૂકો</button>
-      <button class="drawer-item" id="menuEffectsBtn">✨ ઇફેક્ટ્સ & મ્યુઝિક</button>
-      <button class="drawer-item" id="menuChatBtn">💬 ડાયરેક્ટ મેસેજ (DM)</button>
-      <button class="drawer-item" id="menuSavedBtn">🔖 સેવ કરેલી રીલ્સ</button>
-      <button class="drawer-item" id="menuShareBtn">🔗 N-gram એપ શેર કરો</button>
-      <button class="drawer-item" id="menuOwnerBtn">👑 માલિક પેનલ (Owner)</button>
+      <button class="drawer-item" id="menuLiveBtn">🔴 લાઇવ જાઓ / Live જુઓ</button>
+      <button class="drawer-item" id="menuSavedBtn">🔖 સેવ કરેલી પોસ્ટ્સ</button>
+      <button class="drawer-item" id="menuHelpBtn">❓ હેલ્પ સેન્ટર (Help Center)</button>
+      <button class="drawer-item" id="menuShareBtn">🔗 એપ શેર કરો</button>
+      <button class="drawer-item hidden" id="menuOwnerBtn" style="border-color:#ec4899;background:linear-gradient(90deg,#1e1b4b,#31102f);">👑 માલિક પેનલ (Admin)</button>
+    </div>
+  </div>
+
+  <div id="editProfileModal" class="modal-backdrop hidden">
+    <div class="sheet-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #27272a;padding-bottom:10px;">
+        <strong>✏️ પ્રોફાઇલ & ટોચ મ્યુઝિક સેટિંગ</strong>
+        <button id="closeEditProfileBtn" class="icon-btn" style="font-size:18px;">✕</button>
+      </div>
+      <label style="font-size:12px;color:#a1a1aa;margin-top:10px;">તમારું નામ (Display Name):</label>
+      <input id="editDisplayNameInput" placeholder="દા.ત. Nagin Nayak" />
+      <label style="font-size:12px;color:#a1a1aa;margin-top:10px;">આઈડી યુઝરનેમ (@username):</label>
+      <input id="editUsernameInput" placeholder="દા.ત. nagin_official" />
+      <label style="font-size:12px;color:#a1a1aa;margin-top:10px;">બાયો (Bio):</label>
+      <input id="editBioInput" placeholder="દા.ત. N-gram ક્રિએટર 🔥" />
+      <label style="font-size:12px;color:#f472b6;margin-top:12px;font-weight:700;">🎵 પ્રોફાઇલની ટોચ પર વાગતું મ્યુઝિક પસંદ કરો:</label>
+      <select id="profileSongPreset">
+        <option value="|">🔇 કોઈ મ્યુઝિક નહીં</option>
+        <option value="Royal Timli Beat 2026 🔥|https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3">🎶 Royal Timli Beat 2026 🔥</option>
+        <option value="Garba Dandiya Mix 💃|https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3">🎶 Garba Dandiya Mix 💃</option>
+        <option value="Gujju Bass DJ Remix 🎧|https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3">🎶 Gujju Bass DJ Remix 🎧</option>
+      </select>
+      <input id="profileSongTitleInput" placeholder="સોંગનું નામ" />
+      <input id="profileSongUrlInput" placeholder="કસ્ટમ MP3 સોંગ લિંક (URL)" />
+      <button id="saveProfileChangesBtn" class="btn-grad">બધું સેવ કરો ✅</button>
     </div>
   </div>
 
@@ -124,20 +164,50 @@
 
   <div class="container">
     <div id="authSection" class="auth-box">
-      <div class="app-icon" style="width:58px;height:58px;margin:0 auto 12px;border-radius:16px;"><span style="font-size:30px;">N</span><span>N-gram</span></div>
-      <h2 style="margin:0;">N-gram માં સ્વાગત છે</h2>
-      <p style="color:#a1a1aa;font-size:13px;margin:6px 0 14px;">રીલ્સ, મ્યુઝિક, સ્ટોરી, ચેટ અને લાઇવ</p>
-      <input id="usernameInput" placeholder="યુઝરનેમ (દા.ત. timli_king)" />
-      <input id="passwordInput" type="password" placeholder="પાસવર્ડ" />
+      <div class="app-icon" id="authAppIcon" style="width:58px;height:58px;margin:0 auto 12px;border-radius:16px;"><span style="font-size:30px;">N</span></div>
+      <h2 id="authAppTitle" style="margin:0;">N-gram માં સ્વાગત છે</h2>
+      <p style="color:#a1a1aa;font-size:13px;margin:6px 0 14px;">ફોટા, રીલ્સ, ચેટ લિસ્ટ અને મ્યુઝિક</p>
+      <input id="usernameInput" placeholder="યુઝરનેમ લખો" />
+      <input id="passwordInput" type="password" placeholder="પાસવર્ડ લખો" />
       <button id="loginBtn" class="btn-grad">Login કરો</button>
       <button id="signupBtn" class="btn-dark">નવું એકાઉન્ટ (Sign Up)</button>
     </div>
 
     <div id="mainApp" class="hidden">
-      <div id="tabSearch">
+      <div id="tabHome">
+        <div class="creators-row" id="creatorsRow"></div>
+        <div id="homeFeedList"></div>
+      </div>
+
+      <div id="tabReels" class="hidden">
+        <div class="sec-head" style="margin-top:2px;">
+          <h3>▶️ રીલ્સ (ટચ: અવાજ | 2x ટચ: ❤️)</h3>
+          <button id="openLiveFromReels" class="btn-mini" style="background:#dc2626;color:#fff;">🔴 LIVE</button>
+        </div>
+        <div id="reelsFeedList"></div>
+      </div><div id="tabChat" class="hidden">
+        <div id="chatListView" class="card-dark" style="padding:12px;">
+          <h3 style="margin:4px 4px 10px;">✈️ ચેટ લિસ્ટ (Messages)</h3>
+          <input id="chatSearchUser" placeholder="યુઝરનેમ શોધો અને ચેટ કરો..." style="margin-top:0;margin-bottom:8px;" />
+          <div id="chatUsersList"></div>
+        </div>
+        <div id="chatRoomView" class="card-dark hidden">
+          <div style="display:flex;align-items:center;gap:10px;border-bottom:1px solid #27272a;padding-bottom:10px;margin-bottom:10px;">
+            <button id="backToChatListBtn" class="btn-mini" style="background:#27272a;color:#fff;">← પાછા</button>
+            <strong id="chatPartnerName" style="font-size:16px;color:#f472b6;cursor:pointer;">@user</strong>
+          </div>
+          <div id="chatMessagesBox" style="max-height:50vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0;"></div>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <input id="chatInput" style="margin:0;" placeholder="મેસેજ લખો..." />
+            <button id="sendChatBtn" class="btn-grad" style="width:auto;margin:0;padding:0 18px;">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tabSearch" class="hidden">
         <div class="search-bar">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input id="searchInput" placeholder="ક્રિએટર, સોંગ અથવા #Timli, #Dance" />
+          <input id="searchInput" placeholder="નામ, @યુઝરનેમ અથવા #Timli, #Dance" />
         </div>
         <div class="tags-row" id="tagChips">
           <div class="tag-chip active" data-tag="ALL">બધા</div>
@@ -146,138 +216,136 @@
           <div class="tag-chip" data-tag="#Garba">#Garba</div>
           <div class="tag-chip" data-tag="#Natak">#Natak</div>
         </div>
-        <div class="sec-head">
-          <h3>⭐ લોકપ્રિય ક્રિએટર્સ & સ્ટોરી</h3>
-          <span id="addStoryQuick" style="color:#f472b6;font-weight:700;cursor:pointer;">+ સ્ટોરી</span>
-        </div>
-        <div class="creators-row" id="creatorsRow"></div>
-        <div class="sec-head">
-          <h3>🔥 ટ્રેન્ડિંગ રીલ્સ</h3>
-          <span id="reelsCountLabel">0 રીલ્સ</span>
-        </div>
+        <div id="searchUsersResults" style="margin-bottom:10px;"></div>
         <div class="reels-grid" id="reelsGrid"></div>
-      </div>
-
-      <div id="tabReels" class="hidden">
-        <div class="sec-head" style="margin-top:4px;">
-          <h3>▶️ રીલ્સ (ટચ: અવાજ | 2x ટચ: ❤️)</h3>
-          <button id="openLiveFromReels" style="background:#dc2626;border:none;color:#fff;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">🔴 LIVE</button>
-        </div>
-        <div id="reelsFeedList"></div>
       </div>
 
       <div id="tabCreate" class="hidden">
         <div class="card-dark">
-          <h3 style="margin-top:0;">➕ નવી રીલ, સોંગ & ઇફેક્ટ્સ</h3>
-          <textarea id="postTextInput" rows="2" placeholder="તમારી રીલ વિશે લખો... (દા.ત. નવું ટિમલી સ્ટેટસ 🔥)"></textarea>
+          <h3 style="margin-top:0;">➕ નવી ફોટો પોસ્ટ / રીલ મૂકો</h3>
+          <textarea id="postTextInput" rows="2" placeholder="કેપ્શન લખો... (દા.ત. New Look 🔥)"></textarea>
+          <input id="postMediaInput" placeholder="ફોટો અથવા વીડિયો (.mp4) લિંક (URL)" />
           <select id="postTagInput">
             <option value="#Timli">#Timli</option>
             <option value="#Dance">#Dance</option>
             <option value="#Garba">#Garba</option>
             <option value="#Natak">#Natak</option>
           </select>
-          <div style="margin-top:12px;font-size:13px;color:#f472b6;font-weight:700;">🎵 સોંગ / મ્યુઝિક પસંદ કરો અથવા લિંક નાખો:</div>
           <select id="songPresetSelect">
-            <option value="Original Sound - N-gram|">🎵 Original Sound (ડિફોલ્ટ)</option>
+            <option value="Original Sound|">🎵 Original Sound</option>
             <option value="Royal Timli Beat 2026 🔥|https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3">🎶 Royal Timli Beat 2026 🔥</option>
             <option value="Garba Dandiya Mix 💃|https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3">🎶 Garba Dandiya Mix 💃</option>
-            <option value="Gujju Bass DJ Remix 🎧|https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3">🎶 Gujju Bass DJ Remix 🎧</option>
           </select>
-          <input id="songTitleInput" placeholder="સોંગનું નામ (દા.ત. Timli King Mix)" />
-          <input id="songUrlInput" placeholder="કોઈ પણ વીડિયો/MP3 સોંગ લિંક (URL)" />
-          <input id="postMediaInput" placeholder="વીડિયો (.mp4) અથવા ફોટો લિંક (વૈકલ્પિક)" />
-          <div style="margin-top:12px;font-size:13px;color:#a1a1aa;font-weight:600;">✨ ઇફેક્ટ પસંદ કરો:</div>
+          <input id="songTitleInput" placeholder="સોંગનું નામ" />
+          <input id="songUrlInput" placeholder="સોંગ MP3 લિંક (URL)" />
           <div class="fx-row" id="fxSelector">
             <button type="button" class="fx-chip active" data-fx="">Normal</button>
-            <button type="button" class="fx-chip" data-fx="fx-neon">🌈 Neon Glow</button>
+            <button type="button" class="fx-chip" data-fx="fx-neon">🌈 Neon</button>
             <button type="button" class="fx-chip" data-fx="fx-retro">🎞️ Retro</button>
             <button type="button" class="fx-chip" data-fx="fx-warm">🔥 Warm</button>
             <button type="button" class="fx-chip" data-fx="fx-bw">🖤 B&W</button>
           </div>
-          <button id="publishBtn" class="btn-grad">રીલ પબ્લિશ કરો 🚀</button>
+          <button id="publishBtn" class="btn-grad">શેર / પબ્લિશ કરો 🚀</button>
+        </div>
+      </div>
+
+      <div id="tabProfile" class="hidden">
+        <div id="profileTopMusicBar" class="profile-music-bar hidden">
+          <div style="display:flex;align-items:center;gap:10px;overflow:hidden;">
+            <div class="spin-disc">🎵</div>
+            <div style="overflow:hidden;">
+              <div style="font-size:10px;color:#f472b6;font-weight:700;">PROFILE MUSIC</div>
+              <div id="profileTopSongName" style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Song</div>
+            </div>
+          </div>
+          <button id="playProfileMusicBtn" class="btn-mini" style="background:#ec4899;color:#fff;">▶️ વગાડો</button>
+        </div>
+
+        <div class="card-dark" style="text-align:center;">
+          <div class="story-ring" style="width:76px;height:76px;margin:0 auto;">
+            <div class="story-inner" id="profileAvatar" style="font-size:28px;">N</div>
+          </div>
+          <h3 id="profileDisplayName" style="margin:10px 0 2px;">Nagin</h3>
+          <div id="profileName" style="color:#f472b6;font-size:13px;font-weight:700;">@user</div>
+          <p id="profileBioText" style="color:#a1a1aa;font-size:13px;margin:6px 0 12px;">N-gram ક્રિએટર 🔥</p>
+
+          <div id="ownProfileControls">
+            <button id="openEditProfileBtn" class="btn-dark" style="border-color:#6366f1;color:#a5b4fc;">✏️ નામ, યુઝરનેમ & પ્રોફાઇલ મ્યુઝિક</button>
+            <button id="logoutBtn" class="btn-dark" style="border-color:#dc2626;color:#f87171;">Logout કરો</button>
+          </div>
+          <div id="otherProfileControls" class="hidden" style="display:flex;gap:8px;">
+            <button id="profileFollowBtn" class="btn-grad" style="margin-top:0;">Follow</button>
+            <button id="profileMsgBtn" class="btn-dark" style="margin-top:0;">💬 મેસેજ કરો</button>
+          </div>
+        </div>
+        <div class="reels-grid" id="profilePostsGrid"></div>
+      </div>
+
+      <div id="tabHelp" class="hidden">
+        <div class="card-dark">
+          <h3 style="margin-top:0;">❓ હેલ્પ સેન્ટર (Help Center)</h3>
+          <p style="color:#a1a1aa;font-size:13px;">તમને એપમાં કોઈ પણ પ્રશ્ન કે મદદ જોઈએ તો અહીં લખો — સીધું માલિક (Admin) પાસે પહોંચશે:</p>
+          <textarea id="helpTicketInput" rows="3" placeholder="તમારી સમસ્યા અથવા પ્રશ્ન લખો..."></textarea>
+          <button id="sendHelpBtn" class="btn-grad">હેલ્પ રિક્વેસ્ટ મોકલો 📩</button>
+        </div>
+        <div class="card-dark">
+          <h4 style="margin-top:0;">📌 સામાન્ય માહિતી</h4>
+          <p style="font-size:13px;color:#d4d4d8;">• પ્રોફાઇલ ટોચ પર મ્યુઝિક લગાવવા: મેનૂ (☰) → પ્રોફાઇલ ટોચ પર મ્યુઝિક લગાવો.<br>• નામ બદલવા: મેનૂ (☰) → આઈડી નામ & યુઝરનેમ બદલો.</p>
         </div>
       </div>
 
       <div id="tabLive" class="hidden">
-        <div class="live-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="live-badge">🔴 LIVE STREAM</span>
-            <span style="font-size:12px;color:#fca5a5;">N-gram Live</span>
-          </div>
-          <h3 style="margin:10px 0 6px;">લાઇવ સ્ટ્રીમ શરૂ કરો</h3>
-          <input id="liveTitleInput" placeholder="લાઇવ ટાઇટલ લખો (દા.ત. Live Timli Night 🎶)" />
-          <button id="startLiveBtn" class="btn-grad" style="background:linear-gradient(90deg,#dc2626,#ec4899);">🔴 હમણાં LIVE થાઓ</button>
+        <div class="card-dark" style="border-color:#dc2626;">
+          <h3 style="margin-top:0;">🔴 લાઇવ સ્ટ્રીમ</h3>
+          <input id="liveTitleInput" placeholder="લાઇવ ટાઇટલ લખો..." />
+          <button id="startLiveBtn" class="btn-grad" style="background:#dc2626;">🔴 LIVE શરૂ કરો</button>
         </div>
         <div id="liveStreamsList"></div>
-      </div>
-
-      <div id="tabChat" class="hidden">
-        <div class="card-dark">
-          <h3 style="margin-top:0;">💬 ડાયરેક્ટ મેસેજ (Community Chat)</h3>
-          <div id="chatMessagesBox" style="max-height:52vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 0;"></div>
-          <div style="display:flex;gap:8px;margin-top:10px;">
-            <input id="chatInput" style="margin:0;" placeholder="મેસેજ લખો..." />
-            <button id="sendChatBtn" class="btn-grad" style="width:auto;margin:0;padding:0 18px;">Send</button>
-          </div>
-        </div>
       </div>
 
       <div id="tabOwner" class="hidden">
         <div class="card-dark">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <h3 style="margin:0;">👑 માલિક પેનલ</h3>
+            <h3 style="margin:0;">👑 માલિક કંટ્રોલ પેનલ</h3>
             <span style="background:#312e81;color:#a5b4fc;padding:3px 10px;border-radius:999px;font-size:12px;">PIN: 982510</span>
           </div>
-          <div id="ownerStats" style="margin:12px 0;font-weight:700;color:#f472b6;"></div>
+          <div style="margin-top:12px;padding-bottom:12px;border-bottom:1px solid #27272a;">
+            <strong style="font-size:13px;color:#f472b6;">🎨 એપનું નામ & લોગો આઇકોન:</strong>
+            <input id="adminAppNameInput" placeholder="એપનું નામ (N-gram)" />
+            <input id="adminLogoUrlInput" placeholder="લોગો ફોટો લિંક (URL)" />
+            <button id="saveBrandingBtn" class="btn-grad">નામ & લોગો સેવ કરો</button>
+          </div>
+          <div class="sec-head"><h3>🔥 પોસ્ટ્સ: વાયરલ / પિન / ડિલીટ</h3></div>
+          <div id="ownerPostsList"></div>
+          <div class="sec-head"><h3>👥 યુઝર્સ: સસ્પેન્ડ (Suspend)</h3></div>
           <div id="ownerUsersList"></div>
+          <div class="sec-head"><h3>❓ હેલ્પ સેન્ટર મેસેજ</h3></div>
+          <div id="ownerHelpList"></div>
         </div>
-      </div>
-
-      <div id="tabProfile" class="hidden">
-        <div class="card-dark" style="text-align:center;">
-          <div class="story-ring" style="width:78px;height:78px;margin:0 auto;">
-            <div class="story-inner" id="profileAvatar" style="font-size:30px;">N</div>
-          </div>
-          <h3 id="profileName" style="margin:10px 0 4px;">@user</h3>
-          <p style="color:#a1a1aa;font-size:13px;margin:0;">N-gram ક્રિએટર 🔥</p>
-          <div class="stats-row">
-            <div class="stat-box"><strong id="statPosts">0</strong><span>રીલ્સ</span></div>
-            <div class="stat-box"><strong id="statFollowing">0</strong><span>Following</span></div>
-            <div class="stat-box"><strong id="statSaved">0</strong><span>Saved</span></div>
-          </div>
-          <button id="shareProfileBtn" class="btn-grad">🔗 પ્રોફાઇલ & એપ શેર કરો</button>
-          <button id="logoutBtn" class="btn-dark" style="border-color:#dc2626;color:#f87171;">Logout કરો</button>
-        </div>
-        <div class="sec-head"><h3>🔖 સેવ કરેલી રીલ્સ</h3></div>
-        <div class="reels-grid" id="savedReelsGrid"></div>
       </div>
     </div>
   </div>
 
   <nav id="bottomNav" class="bottom-nav hidden">
+    <button class="nav-item active" data-tab="tabHome">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg>
+    </button>
     <button class="nav-item" data-tab="tabReels">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
-      <span>રીલ્સ</span>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
     </button>
-    <button class="nav-item active" data-tab="tabSearch">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <span>સર્ચ</span>
-      <div class="nav-dot"></div>
+    <button class="nav-item" data-tab="tabChat">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      <span class="nav-badge" id="chatUnreadBadge">1</span>
     </button>
-    <button class="plus-btn" id="navPlusBtn">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    <button class="nav-item" data-tab="tabSearch">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
     </button>
-    <button class="nav-item" id="navOwnerBtn">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
-      <span>માલિક પેનલ</span>
-    </button>
-    <button class="nav-item" data-tab="tabProfile">
+    <button class="nav-item" id="navMyProfileBtn">
       <div class="profile-mini" id="navProfileInitial">N</div>
-      <span>પ્રોફાઇલ</span>
     </button>
   </nav><script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, updateDoc, increment, arrayUnion, query, orderBy, onSnapshot, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, setDoc, updateDoc, increment, arrayUnion, query, orderBy, onSnapshot, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCB156EnBwgIo5k7X15d5r17",
@@ -292,24 +360,43 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const OWNER_PIN = "982510";
+    const OWNER_ACCOUNTS = ["naginnayak72@gmail.com", "nagin", "admin"];
 
     let currentUser = localStorage.getItem("ngram_user") || "";
+    let displayName = localStorage.getItem("ngram_display_name") || currentUser;
+    let userBio = localStorage.getItem("ngram_bio") || "N-gram ક્રિએટર 🔥";
     let savedIds = JSON.parse(localStorage.getItem("ngram_saved") || "[]");
     let followingList = JSON.parse(localStorage.getItem("ngram_following") || "[]");
-    let isOwnerUnlocked = false, isMuted = false, activeTag = "ALL", searchQuery = "", selectedEffect = "", activeCommentPostId = null;
-    let allPosts = [], allStories = {};
+    let appBrand = { appName: "N-gram", logoUrl: "" };
+    let isOwnerUnlocked = false, isMuted = false, activeTag = "ALL", searchQuery = "", selectedEffect = "";
+    let activeCommentPostId = null, activeChatPartner = null, viewingProfileUser = null;
+    let allPosts = [], allUsers = [], allStories = {}, allChats = [];
 
     const globalAudio = document.getElementById("globalAudioPlayer");
-    const allTabs = ["tabSearch","tabReels","tabCreate","tabLive","tabChat","tabOwner","tabProfile"];
+    const allTabs = ["tabHome","tabReels","tabChat","tabSearch","tabCreate","tabProfile","tabHelp","tabLive","tabOwner"];
+
+    function isOwnerAccount() {
+      return OWNER_ACCOUNTS.includes((currentUser || "").toLowerCase()) || localStorage.getItem("ngram_is_owner") === "1";
+    }
+
+    function applyBranding() {
+      document.title = appBrand.appName || "N-gram";
+      document.getElementById("headerAppName").textContent = appBrand.appName || "N-gram";
+      document.getElementById("authAppTitle").textContent = `${appBrand.appName || "N-gram"} માં સ્વાગત છે`;
+      const renderIcon = (el, big) => {
+        if (appBrand.logoUrl) el.innerHTML = `<img src="${appBrand.logoUrl}" alt="logo" />`;
+        else el.innerHTML = `<span style="${big ? "font-size:30px;" : ""}">${(appBrand.appName || "N").charAt(0)}</span>`;
+      };
+      renderIcon(document.getElementById("headerAppIcon"), false);
+      renderIcon(document.getElementById("authAppIcon"), true);
+    }
 
     function toggleMute(force) {
       isMuted = typeof force === "boolean" ? force : !isMuted;
       globalAudio.muted = isMuted;
       document.querySelectorAll("video").forEach(v => v.muted = isMuted);
-      document.getElementById("muteIconText").textContent = isMuted ? "🔇" : "🔊";
       return isMuted;
     }
-    document.getElementById("globalMuteBtn").onclick = () => toggleMute();
 
     function playSong(url) {
       if (!url) { globalAudio.pause(); return; }
@@ -321,23 +408,17 @@
     function showTab(tabId) {
       allTabs.forEach(id => document.getElementById(id).classList.add("hidden"));
       document.getElementById(tabId).classList.remove("hidden");
-      if (tabId !== "tabReels") globalAudio.pause();
+      if (tabId !== "tabReels" && tabId !== "tabProfile") globalAudio.pause();
       document.querySelectorAll(".nav-item").forEach(btn => {
         btn.classList.remove("active");
-        const dot = btn.querySelector(".nav-dot");
-        if (dot) dot.remove();
-        if (btn.dataset.tab === tabId) {
-          btn.classList.add("active");
-          btn.insertAdjacentHTML("beforeend", '<div class="nav-dot"></div>');
-        }
+        if (btn.dataset.tab === tabId) btn.classList.add("active");
       });
-      if (tabId === "tabProfile") renderSavedGrid();
     }
 
-    function shareApp(text = "N-gram પર મારી સાથે જોડાઓ! 🔥") {
+    function shareApp(text = `${appBrand.appName} પર મારી સાથે જોડાઓ! 🔥`) {
       const url = window.location.href;
-      if (navigator.share) navigator.share({ title: "N-gram", text, url });
-      else { navigator.clipboard.writeText(url); alert("N-gram લિંક કોપી થઈ ગઈ છે:\n" + url); }
+      if (navigator.share) navigator.share({ title: appBrand.appName, text, url });
+      else { navigator.clipboard.writeText(url); alert("લિંક કોપી થઈ ગઈ છે:\n" + url); }
     }
 
     function updateAuthUI() {
@@ -345,11 +426,10 @@
         document.getElementById("authSection").classList.add("hidden");
         document.getElementById("mainApp").classList.remove("hidden");
         document.getElementById("bottomNav").classList.remove("hidden");
-        const init = currentUser.charAt(0).toUpperCase();
-        document.getElementById("profileName").textContent = "@" + currentUser;
-        document.getElementById("profileAvatar").textContent = init;
-        document.getElementById("navProfileInitial").textContent = init;
-        showTab("tabSearch");
+        document.getElementById("navProfileInitial").textContent = (displayName || currentUser).charAt(0).toUpperCase();
+        if (isOwnerAccount()) document.getElementById("menuOwnerBtn").classList.remove("hidden");
+        else document.getElementById("menuOwnerBtn").classList.add("hidden");
+        showTab("tabHome");
         startLiveListeners();
       } else {
         document.getElementById("authSection").classList.remove("hidden");
@@ -358,30 +438,118 @@
       }
     }
 
+    window.openUserProfile = (username) => {
+      viewingProfileUser = username;
+      const uObj = allUsers.find(u => u.username === username) || { username, displayName: username, bio: "N-gram ક્રિએટર 🔥" };
+      const isMe = username === currentUser;
+
+      document.getElementById("profileDisplayName").textContent = uObj.displayName || username;
+      document.getElementById("profileName").textContent = "@" + username;
+      document.getElementById("profileBioText").textContent = uObj.bio || "N-gram ક્રિએટર 🔥";
+      document.getElementById("profileAvatar").textContent = (uObj.displayName || username).charAt(0).toUpperCase();
+
+      const musicBar = document.getElementById("profileTopMusicBar");
+      if (uObj.profileSongTitle) {
+        musicBar.classList.remove("hidden");
+        document.getElementById("profileTopSongName").textContent = uObj.profileSongTitle;
+        document.getElementById("playProfileMusicBtn").onclick = () => {
+          if (uObj.profileSongUrl) {
+            if (globalAudio.paused) { playSong(uObj.profileSongUrl); document.getElementById("playProfileMusicBtn").textContent = "⏸️ રોકો"; }
+            else { globalAudio.pause(); document.getElementById("playProfileMusicBtn").textContent = "▶️ વગાડો"; }
+          } else alert("આ સોંગની MP3 લિંક સેટ નથી.");
+        };
+      } else {
+        musicBar.classList.add("hidden");
+      }
+
+      document.getElementById("ownProfileControls").classList.toggle("hidden", !isMe);
+      document.getElementById("otherProfileControls").classList.toggle("hidden", isMe);
+
+      if (!isMe) {
+        const fBtn = document.getElementById("profileFollowBtn");
+        const isFol = followingList.includes(username);
+        fBtn.textContent = isFol ? "Following ✓" : "Follow";
+        fBtn.onclick = () => {
+          followingList = followingList.includes(username) ? followingList.filter(x => x !== username) : [...followingList, username];
+          localStorage.setItem("ngram_following", JSON.stringify(followingList));
+          window.openUserProfile(username);
+        };
+        document.getElementById("profileMsgBtn").onclick = () => openPrivateChat(username);
+      }
+
+      const userPosts = allPosts.filter(p => p.author === username);
+      document.getElementById("profilePostsGrid").innerHTML = userPosts.length
+        ? userPosts.map(p => `<div class="reel-card" onclick="showTab('tabReels')"><div style="font-size:10px;">${p.tag||"#Timli"}</div><div style="font-size:11.5px;font-weight:600;">${p.text}</div><div style="font-size:11px;">❤️ ${p.likes||0}</div></div>`).join("")
+        : `<div style="grid-column:1/-1;color:#71717a;text-align:center;padding:20px;">હજુ કોઈ પોસ્ટ નથી.</div>`;
+
+      showTab("tabProfile");
+    };
+    window.showTab = showTab;
+
     const drawer = document.getElementById("drawerBackdrop");
     document.getElementById("menuBtn").onclick = () => drawer.classList.remove("hidden");
     document.getElementById("closeDrawerBtn").onclick = () => drawer.classList.add("hidden");
     drawer.onclick = (e) => { if (e.target === drawer) drawer.classList.add("hidden"); };
 
+    document.getElementById("topPlusBtn").onclick = () => showTab("tabCreate");
+    document.getElementById("headerBrandBtn").onclick = () => showTab("tabHome");
+    document.getElementById("topActivityBtn").onclick = () => alert("❤️ તાજી પ્રવૃત્તિ: તમારી પોસ્ટ્સ અને રીલ્સ પર નવા લાઇક્સ અને કોમેન્ટ્સ અહીં દેખાશે!");
+    document.getElementById("navMyProfileBtn").onclick = () => window.openUserProfile(currentUser);
+
+    document.getElementById("menuEditProfileBtn").onclick = () => { drawer.classList.add("hidden"); openEditProfile(); };
+    document.getElementById("menuProfileMusicBtn").onclick = () => { drawer.classList.add("hidden"); openEditProfile(); };
     document.getElementById("menuLiveBtn").onclick = () => { drawer.classList.add("hidden"); showTab("tabLive"); };
-    document.getElementById("menuEffectsBtn").onclick = () => { drawer.classList.add("hidden"); showTab("tabCreate"); };
-    document.getElementById("menuChatBtn").onclick = () => { drawer.classList.add("hidden"); showTab("tabChat"); };
-    document.getElementById("menuSavedBtn").onclick = () => { drawer.classList.add("hidden"); showTab("tabProfile"); };
+    document.getElementById("menuSavedBtn").onclick = () => { drawer.classList.add("hidden"); window.openUserProfile(currentUser); };
+    document.getElementById("menuHelpBtn").onclick = () => { drawer.classList.add("hidden"); showTab("tabHelp"); };
     document.getElementById("menuShareBtn").onclick = () => { drawer.classList.add("hidden"); shareApp(); };
     document.getElementById("menuOwnerBtn").onclick = () => { drawer.classList.add("hidden"); openOwnerPanel(); };
-    document.getElementById("topSearchBtn").onclick = () => { showTab("tabSearch"); document.getElementById("searchInput").focus(); };
-    document.getElementById("topChatBtn").onclick = () => showTab("tabChat");
     document.getElementById("openLiveFromReels").onclick = () => showTab("tabLive");
-    document.getElementById("shareProfileBtn").onclick = () => shareApp();
 
-    async function addNewStory() {
-      const txt = prompt("તમારી ૨૪-કલાકની સ્ટોરી/સ્ટેટસ લખો:");
-      if (!txt || !txt.trim()) return;
-      await addDoc(collection(db, "stories"), { author: currentUser, text: txt.trim(), createdAt: serverTimestamp() });
-      alert("તમારી સ્ટોરી લાઇવ થઈ ગઈ! ⭕");
+    const editModal = document.getElementById("editProfileModal");
+    function openEditProfile() {
+      const me = allUsers.find(u => u.username === currentUser) || {};
+      document.getElementById("editDisplayNameInput").value = me.displayName || displayName || currentUser;
+      document.getElementById("editUsernameInput").value = currentUser;
+      document.getElementById("editBioInput").value = me.bio || userBio;
+      document.getElementById("profileSongTitleInput").value = me.profileSongTitle || "";
+      document.getElementById("profileSongUrlInput").value = me.profileSongUrl || "";
+      editModal.classList.remove("hidden");
     }
-    document.getElementById("addStoryQuick").onclick = addNewStory;
-    document.getElementById("menuStoryBtn").onclick = () => { drawer.classList.add("hidden"); addNewStory(); };
+    document.getElementById("openEditProfileBtn").onclick = openEditProfile;
+    document.getElementById("closeEditProfileBtn").onclick = () => editModal.classList.add("hidden");
+    document.getElementById("profileSongPreset").onchange = (e) => {
+      const [t, u] = e.target.value.split("|");
+      document.getElementById("profileSongTitleInput").value = t;
+      document.getElementById("profileSongUrlInput").value = u || "";
+    };
+
+    document.getElementById("saveProfileChangesBtn").onclick = async () => {
+      const newDisp = document.getElementById("editDisplayNameInput").value.trim();
+      const newUser = document.getElementById("editUsernameInput").value.trim();
+      const newBio = document.getElementById("editBioInput").value.trim();
+      const pSongTitle = document.getElementById("profileSongTitleInput").value.trim();
+      const pSongUrl = document.getElementById("profileSongUrlInput").value.trim();
+      if (!newUser) return alert("યુઝરનેમ ખાલી ન રાખી શકાય!");
+
+      const oldUser = currentUser;
+      const oldSnap = await getDocs(query(collection(db, "users"), where("username", "==", oldUser)));
+      if (newUser !== oldUser) {
+        const exists = await getDocs(query(collection(db, "users"), where("username", "==", newUser)));
+        if (!exists.empty) return alert("આ યુઝરનેમ પહેલેથી લેવાયેલું છે!");
+        const postsSnap = await getDocs(query(collection(db, "posts"), where("author", "==", oldUser)));
+        postsSnap.forEach(p => updateDoc(doc(db, "posts", p.id), { author: newUser }));
+      }
+      oldSnap.forEach(d => updateDoc(doc(db, "users", d.id), {
+        username: newUser, displayName: newDisp || newUser, bio: newBio, profileSongTitle: pSongTitle, profileSongUrl: pSongUrl
+      }));
+
+      if (OWNER_ACCOUNTS.includes(oldUser.toLowerCase())) localStorage.setItem("ngram_is_owner", "1");
+      currentUser = newUser; displayName = newDisp || newUser; userBio = newBio;
+      localStorage.setItem("ngram_user", currentUser); localStorage.setItem("ngram_display_name", displayName); localStorage.setItem("ngram_bio", userBio);
+      editModal.classList.add("hidden");
+      setTimeout(() => window.openUserProfile(currentUser), 400);
+      alert("પ્રોફાઇલ અને મ્યુઝિક અપડેટ થઈ ગયા! ✅");
+    };
 
     document.getElementById("signupBtn").onclick = async () => {
       const u = document.getElementById("usernameInput").value.trim();
@@ -389,8 +557,8 @@
       if (!u || !p) return alert("યુઝરનેમ અને પાસવર્ડ બંને લખો!");
       const snap = await getDocs(query(collection(db, "users"), where("username", "==", u)));
       if (!snap.empty) return alert("આ યુઝરનેમ પહેલેથી લેવાયેલું છે!");
-      await addDoc(collection(db, "users"), { username: u, password: p, createdAt: serverTimestamp() });
-      currentUser = u; localStorage.setItem("ngram_user", u); updateAuthUI();
+      await addDoc(collection(db, "users"), { username: u, displayName: u, password: p, suspended: false, createdAt: serverTimestamp() });
+      currentUser = u; displayName = u; localStorage.setItem("ngram_user", u); updateAuthUI();
     };
 
     document.getElementById("loginBtn").onclick = async () => {
@@ -399,46 +567,60 @@
       if (!u || !p) return alert("યુઝરનેમ અને પાસવર્ડ બંને લખો!");
       const snap = await getDocs(query(collection(db, "users"), where("username", "==", u), where("password", "==", p)));
       if (snap.empty) return alert("ખોટું યુઝરનેમ અથવા પાસવર્ડ!");
-      currentUser = u; localStorage.setItem("ngram_user", u); updateAuthUI();
+      const uData = snap.docs[0].data();
+      if (uData.suspended) return alert("🚫 તમારું એકાઉન્ટ માલિક દ્વારા સસ્પેન્ડ (Suspend) કરવામાં આવ્યું છે!");
+      currentUser = u; displayName = uData.displayName || u; userBio = uData.bio || "N-gram ક્રિએટર 🔥";
+      localStorage.setItem("ngram_user", u); localStorage.setItem("ngram_display_name", displayName);
+      updateAuthUI();
     };
 
     document.getElementById("logoutBtn").onclick = () => {
       currentUser = ""; isOwnerUnlocked = false; localStorage.removeItem("ngram_user"); updateAuthUI();
     };
 
-    document.getElementById("songPresetSelect").onchange = (e) => {
-      const [title, url] = e.target.value.split("|");
-      document.getElementById("songTitleInput").value = title;
-      document.getElementById("songUrlInput").value = url || "";
+    async function addNewStory() {
+      const txt = prompt("તમારી ૨૪-કલાકની સ્ટોરી લખો:");
+      if (!txt || !txt.trim()) return;
+      await addDoc(collection(db, "stories"), { author: currentUser, text: txt.trim(), createdAt: serverTimestamp() });
+      alert("તમારી સ્ટોરી લાઇવ થઈ ગઈ! ⭕");
+    }
+    document.getElementById("menuStoryBtn").onclick = () => { drawer.classList.add("hidden"); addNewStory(); };
+
+    document.getElementById("sendHelpBtn").onclick = async () => {
+      const msg = document.getElementById("helpTicketInput").value.trim();
+      if (!msg) return alert("પ્રશ્ન લખો!");
+      await addDoc(collection(db, "help_tickets"), { user: currentUser, message: msg, createdAt: serverTimestamp() });
+      document.getElementById("helpTicketInput").value = "";
+      alert("તમારો મેસેજ હેલ્પ સેન્ટરમાં મોકલાઈ ગયો છે! ✅");
     };
 
+    document.getElementById("songPresetSelect").onchange = (e) => {
+      const [t, u] = e.target.value.split("|");
+      document.getElementById("songTitleInput").value = t;
+      document.getElementById("songUrlInput").value = u || "";
+    };
     document.querySelectorAll("#fxSelector .fx-chip").forEach(chip => {
-      chip.onclick = () => {
-        document.querySelectorAll("#fxSelector .fx-chip").forEach(c => c.classList.remove("active"));
-        chip.classList.add("active"); selectedEffect = chip.dataset.fx;
-      };
+      chip.onclick = () => { document.querySelectorAll("#fxSelector .fx-chip").forEach(c => c.classList.remove("active")); chip.classList.add("active"); selectedEffect = chip.dataset.fx; };
     });
-
     window.useReelAudio = (title, url) => {
       showTab("tabCreate");
       document.getElementById("songTitleInput").value = title || "Original Sound";
       document.getElementById("songUrlInput").value = url || "";
-      alert(`🎵 સોંગ પસંદ થઈ ગયું: "${title}"`);
     };
 
     document.getElementById("publishBtn").onclick = async () => {
       const text = document.getElementById("postTextInput").value.trim();
+      const imageUrl = document.getElementById("postMediaInput").value.trim();
       const tag = document.getElementById("postTagInput").value;
-      const mediaUrl = document.getElementById("postMediaInput").value.trim();
       const songTitle = document.getElementById("songTitleInput").value.trim() || `Original Sound - @${currentUser}`;
       const songUrl = document.getElementById("songUrlInput").value.trim();
-      if (!text) return alert("કંઈક લખો!");
+      if (!text && !imageUrl) return alert("ફોટો લિંક અથવા લખાણ નાખો!");
       await addDoc(collection(db, "posts"), {
-        author: currentUser, text, tag, imageUrl: mediaUrl, songTitle, songUrl, effect: selectedEffect, likes: 0, comments: [], createdAt: serverTimestamp()
+        author: currentUser, text, imageUrl, tag, songTitle, songUrl, effect: selectedEffect,
+        likes: 0, likedBy: [], reposts: 0, pinned: false, viral: false, comments: [], createdAt: serverTimestamp()
       });
-      document.getElementById("postTextInput").value = "";
-      document.getElementById("postMediaInput").value = "";
-      showTab("tabReels");
+      document.getElementById("postTextInput").value = ""; document.getElementById("postMediaInput").value = "";
+      showTab("tabHome");
     };
 
     document.getElementById("closeCommentBtn").onclick = () => document.getElementById("commentModal").classList.add("hidden");
@@ -447,11 +629,10 @@
       const post = allPosts.find(p => p.id === postId);
       const comments = (post && post.comments) || [];
       document.getElementById("commentsList").innerHTML = comments.length
-        ? comments.map(c => `<div style="padding:8px 0;border-bottom:1px solid #27272a;"><strong style="color:#f472b6;">@${c.user}:</strong> ${c.text}</div>`).join("")
+        ? comments.map(c => `<div style="padding:8px 0;border-bottom:1px solid #27272a;"><strong style="color:#f472b6;cursor:pointer;" onclick="openUserProfile('${c.user}')">@${c.user}:</strong> ${c.text}</div>`).join("")
         : `<p style="color:#71717a;text-align:center;">હજુ કોઈ કોમેન્ટ નથી.</p>`;
       document.getElementById("commentModal").classList.remove("hidden");
     }
-
     document.getElementById("sendCommentBtn").onclick = async () => {
       const txt = document.getElementById("commentInput").value.trim();
       if (!txt || !activeCommentPostId) return;
@@ -460,211 +641,249 @@
       setTimeout(() => openComments(activeCommentPostId), 300);
     };
 
-    document.getElementById("startLiveBtn").onclick = async () => {
-      const title = document.getElementById("liveTitleInput").value.trim() || "Live on N-gram!";
-      await addDoc(collection(db, "live"), { host: currentUser, title, createdAt: serverTimestamp() });
-      document.getElementById("liveTitleInput").value = "";
-      alert("તમે હવે N-gram પર LIVE છો! 🔴");
+    function renderChatUsersList() {
+      const q = (document.getElementById("chatSearchUser").value || "").toLowerCase();
+      const list = document.getElementById("chatUsersList");
+      const others = allUsers.filter(u => u.username !== currentUser && (!q || u.username.toLowerCase().includes(q) || (u.displayName||"").toLowerCase().includes(q)));
+      list.innerHTML = others.length ? others.map(u => {
+        const pairMsgs = allChats.filter(m => (m.sender === currentUser && m.receiver === u.username) || (m.sender === u.username && m.receiver === currentUser));
+        const lastMsg = pairMsgs.length ? pairMsgs[pairMsgs.length - 1].text : "ચેટ શરૂ કરવા ક્લિક કરો...";
+        return `<div class="chat-row" onclick="openPrivateChat('${u.username}')">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="ig-avatar-sm">${(u.displayName||u.username).charAt(0).toUpperCase()}</div>
+            <div><strong>${u.displayName||u.username}</strong> <span style="font-size:11px;color:#a1a1aa;">@${u.username}</span><div style="font-size:12.5px;color:#a1a1aa;margin-top:2px;">${lastMsg}</div></div>
+          </div>
+          <span style="color:#ec4899;font-size:12px;font-weight:700;">ચેટ →</span>
+        </div>`;
+      }).join("") : `<p style="color:#71717a;text-align:center;">હજુ બીજા યુઝર્સ નથી.</p>`;
+    }
+    document.getElementById("chatSearchUser").oninput = renderChatUsersList;
+
+    window.openPrivateChat = (partner) => {
+      activeChatPartner = partner;
+      showTab("tabChat");
+      document.getElementById("chatListView").classList.add("hidden");
+      document.getElementById("chatRoomView").classList.remove("hidden");
+      document.getElementById("chatPartnerName").textContent = "@" + partner;
+      document.getElementById("chatPartnerName").onclick = () => window.openUserProfile(partner);
+      renderPrivateMessages();
     };
+    document.getElementById("backToChatListBtn").onclick = () => {
+      activeChatPartner = null;
+      document.getElementById("chatRoomView").classList.add("hidden");
+      document.getElementById("chatListView").classList.remove("hidden");
+      renderChatUsersList();
+    };
+
+    function renderPrivateMessages() {
+      if (!activeChatPartner) return;
+      const box = document.getElementById("chatMessagesBox");
+      const msgs = allChats.filter(m => (m.sender === currentUser && m.receiver === activeChatPartner) || (m.sender === activeChatPartner && m.receiver === currentUser));
+      box.innerHTML = msgs.map(m => {
+        const mine = m.sender === currentUser;
+        return `<div style="align-self:${mine?"flex-end":"flex-start"};background:${mine?"#ec4899":"#27272a"};padding:8px 13px;border-radius:14px;max-width:78%;font-size:14px;">${m.text}</div>`;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
 
     document.getElementById("sendChatBtn").onclick = async () => {
       const text = document.getElementById("chatInput").value.trim();
-      if (!text) return;
-      await addDoc(collection(db, "chats"), { sender: currentUser, text, createdAt: serverTimestamp() });
+      if (!text || !activeChatPartner) return;
+      await addDoc(collection(db, "chats"), { sender: currentUser, receiver: activeChatPartner, text, createdAt: serverTimestamp() });
       document.getElementById("chatInput").value = "";
     };
 
-    function renderCreators(users) {
-      const names = [...new Set([...users, "timli_king", "garba_queen", "comedy_kaka", "gujju_don"])];
-      document.getElementById("creatorsRow").innerHTML = names.map(n => `
-        <div class="creator-item" data-creator="${n}">
+    function renderAllViews() {
+      const sorted = [...allPosts].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.viral ? 1 : 0) - (a.viral ? 1 : 0));
+      const storyNames = [...new Set([currentUser, ...allUsers.map(u => u.username), "timli_king", "garba_queen"])];
+      document.getElementById("creatorsRow").innerHTML = storyNames.map(n => `
+        <div class="creator-item" onclick="${n === currentUser ? "addNewStory()" : `allStories['${n}'] ? alert('⭕ @${n}: ' + allStories['${n}']) : openUserProfile('${n}')`}">
           <div class="story-ring"><div class="story-inner">${n.charAt(0).toUpperCase()}</div></div>
-          <div class="creator-name">${n}</div>
+          <div class="creator-name">${n === currentUser ? "Your story" : n}</div>
         </div>
       `).join("");
-      document.querySelectorAll(".creator-item").forEach(el => {
-        el.onclick = () => {
-          const c = el.dataset.creator;
-          if (allStories[c]) alert(`⭕ @${c} ની સ્ટોરી:\n\n"${allStories[c]}"`);
-          else { document.getElementById("searchInput").value = c; document.getElementById("searchInput").dispatchEvent(new Event("input")); }
-        };
-      });
-    }
+      window.addNewStory = addNewStory;
 
-    function renderSavedGrid() {
-      const savedPosts = allPosts.filter(p => savedIds.includes(p.id));
-      document.getElementById("statPosts").textContent = allPosts.filter(p => p.author === currentUser).length;
-      document.getElementById("statFollowing").textContent = followingList.length;
-      document.getElementById("statSaved").textContent = savedPosts.length;
-      document.getElementById("savedReelsGrid").innerHTML = savedPosts.length
-        ? savedPosts.map((p, i) => `<div class="reel-card reel-bg-${(i%3)+1}"><div class="reel-top"><span>${p.tag||"#Timli"}</span><span>🔖</span></div><div class="reel-text">@${p.author}<br>${p.text}</div></div>`).join("")
-        : `<div style="grid-column:1/-1;color:#71717a;text-align:center;padding:16px;">કોઈ રીલ સેવ કરી નથી.</div>`;
-    }
-
-    function renderAllViews() {
-      const grid = document.getElementById("reelsGrid");
-      const feed = document.getElementById("reelsFeedList");
-      const filtered = allPosts.filter(p => {
-        const matchTag = activeTag === "ALL" || (p.tag || "#Timli") === activeTag;
-        const matchSearch = !searchQuery || [p.author, p.text, p.songTitle, p.tag].some(v => (v || "").toLowerCase().includes(searchQuery));
-        return matchTag && matchSearch;
-      });
-
-      document.getElementById("reelsCountLabel").textContent = `${filtered.length} રીલ્સ`;
-      grid.innerHTML = ""; feed.innerHTML = "";
-      if (!filtered.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#71717a;padding:24px 0;">કોઈ રીલ નથી. નીચે <b>+</b> દબાવીને પહેલી રીલ મૂકો!</div>`;
-        feed.innerHTML = `<div style="text-align:center;color:#71717a;padding:30px 0;">હજુ કોઈ રીલ નથી.</div>`;
-        return;
-      }
-
-      filtered.forEach((item, idx) => {
-        const bgClass = `reel-bg-${(idx % 3) + 1}`;
-        const fxClass = item.effect || "";
+      const homeList = document.getElementById("homeFeedList");
+      homeList.innerHTML = "";
+      sorted.forEach(item => {
         const isVideo = (item.imageUrl || "").match(/\.(mp4|webm|ogg)$/i);
-        const songName = item.songTitle || `Original Sound - @${item.author}`;
-        const isFollowing = followingList.includes(item.author);
         const isSaved = savedIds.includes(item.id);
+        const likers = item.likedBy || [];
+        const likedByText = likers.length ? `Liked by <b>${likers[likers.length - 1]}</b> and others` : `<b>${item.likes || 0}</b> likes`;
 
-        const card = document.createElement("div");
-        card.className = `reel-card ${bgClass} ${fxClass}`;
-        if (item.imageUrl && !isVideo) card.style.cssText += `background-image:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.75)),url('${item.imageUrl}');background-size:cover;background-position:center;`;
-        card.innerHTML = `
-          <div class="reel-top"><span style="font-size:10px;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:6px;">${item.tag||"#Timli"}</span><span>🔥</span></div>
-          <div class="reel-text"><div style="color:#f472b6;font-size:11px;">@${item.author}</div>${item.text}</div>
-          <div class="reel-bottom"><span>🤍 ${item.likes||0}</span>${(isOwnerUnlocked||item.author===currentUser)?`<span class="del-btn" style="color:#f87171;">🗑️</span>`:""}</div>
+        const postEl = document.createElement("div");
+        postEl.className = "ig-post";
+        postEl.innerHTML = `
+          <div class="ig-post-head">
+            <div class="ig-user-link" onclick="openUserProfile('${item.author}')">
+              <div class="ig-avatar-sm">${(item.author||"U").charAt(0).toUpperCase()}</div>
+              <div>
+                <strong style="font-size:14px;">${item.author}</strong>
+                ${item.pinned ? `<span class="badge-pin">📌 Pinned</span>` : ""}
+                ${item.viral ? `<span class="badge-viral">🔥 VIRAL</span>` : ""}
+              </div>
+            </div>
+            <span style="color:#a1a1aa;font-size:12px;">${item.tag || "#Timli"}</span>
+          </div>
+          <div class="ig-media-box ${item.effect || ""}">
+            ${item.imageUrl ? (isVideo ? `<video src="${item.imageUrl}" autoplay loop playsinline ${isMuted ? "muted" : ""}></video>` : `<img src="${item.imageUrl}" alt="post" />`) : `<div class="ig-text-poster">${item.text}</div>`}
+            <div class="ig-tag-badge" onclick="openUserProfile('${item.author}')">👤</div>
+            <div class="ig-mute-badge h-mute">${isMuted ? "🔇" : "🔊"}</div>
+          </div>
+          <div class="ig-actions-bar">
+            <div class="ig-actions-left">
+              <button class="ig-act-btn h-like">🤍 <span>${item.likes || 0}</span></button>
+              <button class="ig-act-btn h-comment">💬 <span>${(item.comments || []).length}</span></button>
+              <button class="ig-act-btn h-repost">🔁 <span>${item.reposts || 0}</span></button>
+              <button class="ig-act-btn h-share">✈️</button>
+            </div>
+            <button class="ig-act-btn h-save">${isSaved ? "🔖" : "📑"}</button>
+          </div>
+          <div class="ig-liked-by">${likedByText}</div>
+          ${item.imageUrl && item.text ? `<div class="ig-caption"><strong style="cursor:pointer;" onclick="openUserProfile('${item.author}')">${item.author}</strong> ${item.text}</div>` : ""}
+          <div class="ig-time">N-gram • ${item.songTitle || "Original Sound"}</div>
         `;
-        card.onclick = () => { showTab("tabReels"); if (item.songUrl) playSong(item.songUrl); };
-        const del = card.querySelector(".del-btn");
-        if (del) del.onclick = (e) => { e.stopPropagation(); if (confirm("રીલ ડિલીટ કરવી છે?")) deleteDoc(doc(db, "posts", item.id)); };
-        grid.appendChild(card);
+        postEl.querySelector(".h-like").onclick = () => updateDoc(doc(db, "posts", item.id), { likes: increment(1), likedBy: arrayUnion(currentUser) });
+        postEl.querySelector(".h-comment").onclick = () => openComments(item.id);
+        postEl.querySelector(".h-repost").onclick = () => { updateDoc(doc(db, "posts", item.id), { reposts: increment(1) }); alert("🔁 રીપોસ્ટ થઈ ગયું!"); };
+        postEl.querySelector(".h-share").onclick = () => shareApp(`@${item.author} ની પોસ્ટ જુઓ: ${item.text}`);
+        postEl.querySelector(".h-save").onclick = () => {
+          savedIds = savedIds.includes(item.id) ? savedIds.filter(i => i !== item.id) : [...savedIds, item.id];
+          localStorage.setItem("ngram_saved", JSON.stringify(savedIds));
+          renderAllViews();
+        };
+        postEl.querySelector(".h-mute").onclick = () => { toggleMute(); if (item.songUrl) playSong(item.songUrl); renderAllViews(); };
+        homeList.appendChild(postEl);
+      });
 
+      const reelsList = document.getElementById("reelsFeedList");
+      reelsList.innerHTML = "";
+      sorted.forEach(item => {
+        const isVideo = (item.imageUrl || "").match(/\.(mp4|webm|ogg)$/i);
         const fCard = document.createElement("div");
-        fCard.className = `feed-card ${bgClass} ${fxClass}`;
+        fCard.className = `feed-card ${item.effect || ""}`;
         if (item.imageUrl && !isVideo) fCard.style.cssText += `background-image:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.82)),url('${item.imageUrl}');background-size:cover;background-position:center;`;
         fCard.innerHTML = `
           ${isVideo ? `<video class="feed-video" src="${item.imageUrl}" autoplay loop playsinline ${isMuted ? "muted" : ""}></video>` : ""}
           <div class="tap-indicator">🔊</div>
           <div class="feed-overlay">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span style="background:rgba(0,0,0,.6);padding:4px 10px;border-radius:999px;font-size:12px;">${item.tag||"#Timli"} ${fxClass?"• ✨":""}</span>
-              ${(isOwnerUnlocked||item.author===currentUser)?`<button class="f-del btn-mini" style="background:#dc2626;color:#fff;">Delete</button>`:""}
-            </div>
+            <div><span style="background:rgba(0,0,0,.6);padding:4px 10px;border-radius:999px;font-size:12px;">${item.tag||"#Timli"} ${item.viral?"🔥 VIRAL":""}</span></div>
             <div style="padding-right:56px;">
-              <div style="display:flex;align-items:center;gap:8px;">
-                <strong style="color:#f472b6;font-size:15px;">@${item.author}</strong>
-                ${item.author!==currentUser?`<button class="f-follow btn-mini" style="background:${isFollowing?"#27272a":"#ec4899"};color:#fff;">${isFollowing?"Following":"Follow"}</button>`:""}
-              </div>
-              <p style="margin:6px 0 0;font-size:15px;line-height:1.4;">${item.text}</p>
-              <div class="music-pill f-use-audio"><div class="spin-disc">🎵</div><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${songName} • <b>વાપરો</b></span></div>
+              <strong style="color:#f472b6;font-size:15px;cursor:pointer;" onclick="openUserProfile('${item.author}')">@${item.author}</strong>
+              <p style="margin:6px 0 0;font-size:15px;">${item.text}</p>
+              <div class="music-pill" onclick="useReelAudio('${item.songTitle||"Original Sound"}','${item.songUrl||""}')"><div class="spin-disc">🎵</div><span>${item.songTitle||"Original Sound"} • <b>વાપરો</b></span></div>
             </div>
           </div>
           <div class="feed-actions">
-            <button class="act-pill f-like">❤️<span>${item.likes||0}</span></button>
-            <button class="act-pill f-comment">💬<span>${(item.comments||[]).length}</span></button>
-            <button class="act-pill f-save">${isSaved?"🔖":"📑"}<span>${isSaved?"Saved":"Save"}</span></button>
-            <button class="act-pill f-share">↗️<span>શેર</span></button>
+            <button class="act-pill r-like">❤️<span>${item.likes||0}</span></button>
+            <button class="act-pill r-comm">💬<span>${(item.comments||[]).length}</span></button>
+            <button class="act-pill r-share">✈️<span>શેર</span></button>
           </div>
         `;
-
         const ind = fCard.querySelector(".tap-indicator");
         let lastTap = 0;
         fCard.onclick = (e) => {
           if (e.target.closest("button") || e.target.closest(".music-pill")) return;
           const now = Date.now();
-          if (now - lastTap < 300) {
-            updateDoc(doc(db, "posts", item.id), { likes: increment(1) });
-            ind.textContent = "❤️";
-          } else {
-            const m = toggleMute();
-            if (item.songUrl) playSong(item.songUrl);
-            ind.textContent = m ? "🔇" : "🔊";
-          }
-          ind.classList.add("show");
-          setTimeout(() => ind.classList.remove("show"), 650);
-          lastTap = now;
+          if (now - lastTap < 300) { updateDoc(doc(db, "posts", item.id), { likes: increment(1), likedBy: arrayUnion(currentUser) }); ind.textContent = "❤️"; }
+          else { const m = toggleMute(); if (item.songUrl) playSong(item.songUrl); ind.textContent = m ? "🔇" : "🔊"; }
+          ind.classList.add("show"); setTimeout(() => ind.classList.remove("show"), 600); lastTap = now;
         };
+        fCard.querySelector(".r-like").onclick = () => updateDoc(doc(db, "posts", item.id), { likes: increment(1), likedBy: arrayUnion(currentUser) });
+        fCard.querySelector(".r-comm").onclick = () => openComments(item.id);
+        fCard.querySelector(".r-share").onclick = () => shareApp(item.text);
+        reelsList.appendChild(fCard);
+      });
 
-        fCard.querySelector(".f-like").onclick = () => updateDoc(doc(db, "posts", item.id), { likes: increment(1) });
-        fCard.querySelector(".f-comment").onclick = () => openComments(item.id);
-        fCard.querySelector(".f-share").onclick = () => shareApp(`@${item.author} ની N-gram રીલ: ${item.text}`);
-        fCard.querySelector(".f-use-audio").onclick = () => window.useReelAudio(songName, item.songUrl || item.imageUrl || "");
-        fCard.querySelector(".f-save").onclick = () => {
-          savedIds = savedIds.includes(item.id) ? savedIds.filter(i => i !== item.id) : [...savedIds, item.id];
-          localStorage.setItem("ngram_saved", JSON.stringify(savedIds));
-          renderAllViews();
-        };
-        const fBtn = fCard.querySelector(".f-follow");
-        if (fBtn) fBtn.onclick = () => {
-          followingList = followingList.includes(item.author) ? followingList.filter(u => u !== item.author) : [...followingList, item.author];
-          localStorage.setItem("ngram_following", JSON.stringify(followingList));
-          renderAllViews();
-        };
-        const fDel = fCard.querySelector(".f-del");
-        if (fDel) fDel.onclick = () => { if (confirm("રીલ ડિલીટ કરવી છે?")) deleteDoc(doc(db, "posts", item.id)); };
-        feed.appendChild(fCard);
+      const filtered = sorted.filter(p => {
+        const mTag = activeTag === "ALL" || (p.tag || "#Timli") === activeTag;
+        const mQ = !searchQuery || [p.author, p.text, p.tag].some(v => (v||"").toLowerCase().includes(searchQuery));
+        return mTag && mQ;
       });
-    }
-
-    function startLiveListeners() {
-      onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc")), (snap) => {
-        allPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderAllViews(); renderSavedGrid();
-      });
-      onSnapshot(collection(db, "users"), (snap) => renderCreators(snap.docs.map(d => d.data().username).filter(Boolean)));
-      onSnapshot(query(collection(db, "stories"), orderBy("createdAt", "desc")), (snap) => {
-        allStories = {};
-        snap.forEach(d => { const s = d.data(); if (!allStories[s.author]) allStories[s.author] = s.text; });
-      });
-      onSnapshot(query(collection(db, "chats"), orderBy("createdAt", "asc")), (snap) => {
-        const box = document.getElementById("chatMessagesBox"); box.innerHTML = "";
-        snap.forEach(d => {
-          const m = d.data(), mine = m.sender === currentUser;
-          const div = document.createElement("div");
-          div.style.cssText = `align-self:${mine?"flex-end":"flex-start"};background:${mine?"#ec4899":"#27272a"};padding:8px 12px;border-radius:14px;max-width:80%;font-size:14px;`;
-          div.innerHTML = `<div style="font-size:10px;opacity:.8;">@${m.sender}</div>${m.text}`;
-          box.appendChild(div);
-        });
-        box.scrollTop = box.scrollHeight;
-      });
-      onSnapshot(query(collection(db, "live"), orderBy("createdAt", "desc")), (snap) => {
-        const list = document.getElementById("liveStreamsList"); list.innerHTML = "";
-        snap.forEach(d => {
-          const l = d.data(), div = document.createElement("div"); div.className = "card-dark";
-          div.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><div><span class="live-badge">LIVE</span> <strong>@${l.host}</strong><div style="color:#d4d4d8;margin-top:4px;">${l.title}</div></div>${(isOwnerUnlocked||l.host===currentUser)?`<button class="end-live btn-mini" style="background:#dc2626;color:#fff;">બંધ કરો</button>`:""}</div>`;
-          const endBtn = div.querySelector(".end-live");
-          if (endBtn) endBtn.onclick = () => deleteDoc(doc(db, "live", d.id));
-          list.appendChild(div);
-        });
-      });
+      document.getElementById("reelsGrid").innerHTML = filtered.map(p => `
+        <div class="reel-card" onclick="openUserProfile('${p.author}')">
+          <div style="font-size:10px;">${p.tag||"#Timli"}</div>
+          <div style="font-size:11px;font-weight:600;"><span style="color:#f472b6;">@${p.author}</span><br>${p.text}</div>
+          <div style="font-size:11px;">❤️ ${p.likes||0}</div>
+        </div>
+      `).join("");
     }
 
     async function openOwnerPanel() {
+      if (!isOwnerAccount()) return;
       if (!isOwnerUnlocked) {
         const pin = prompt("માલિક પેનલ માટે PIN નાખો:");
         if (pin !== OWNER_PIN) return alert("ખોટો PIN!");
         isOwnerUnlocked = true;
       }
-      showTab("tabOwner"); renderAllViews();
-      const usersSnap = await getDocs(collection(db, "users"));
-      document.getElementById("ownerStats").textContent = `કુલ યુઝર્સ: ${usersSnap.size} | કુલ રીલ્સ: ${allPosts.length}`;
-      const list = document.getElementById("ownerUsersList"); list.innerHTML = "";
-      usersSnap.forEach(uDoc => {
-        const u = uDoc.data(), div = document.createElement("div");
-        div.style.cssText = "padding:10px 0;border-bottom:1px solid #27272a;display:flex;justify-content:space-between;font-size:14px;";
-        div.innerHTML = `<span>@${u.username}</span><span style="color:#a1a1aa;">Pass: ${u.password}</span>`;
-        list.appendChild(div);
+      showTab("tabOwner");
+      document.getElementById("adminAppNameInput").value = appBrand.appName || "N-gram";
+      document.getElementById("adminLogoUrlInput").value = appBrand.logoUrl || "";
+
+      document.getElementById("ownerPostsList").innerHTML = allPosts.map(p => `
+        <div style="padding:10px 0;border-bottom:1px solid #27272a;font-size:13px;">
+          <div><strong>@${p.author}:</strong> ${p.text}</div>
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <button class="btn-mini" style="background:#f59e0b;color:#000;" onclick="ownerViral('${p.id}', ${!p.viral})">${p.viral ? "Un-Viral" : "🔥 વાયરલ કરો"}</button>
+            <button class="btn-mini" style="background:#2563eb;color:#fff;" onclick="ownerPin('${p.id}', ${!p.pinned})">${p.pinned ? "Unpin" : "📌 પિન કરો"}</button>
+            <button class="btn-mini" style="background:#dc2626;color:#fff;" onclick="ownerDelPost('${p.id}')">🗑️ Delete</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("ownerUsersList").innerHTML = allUsers.map(u => `
+        <div style="padding:10px 0;border-bottom:1px solid #27272a;display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+          <span>@${u.username} ${u.suspended ? "<b style='color:#ef4444;'>(Suspended)</b>" : ""}</span>
+          <button class="btn-mini" style="background:${u.suspended ? "#16a34a" : "#dc2626"};color:#fff;" onclick="ownerSuspend('${u.id}', ${!u.suspended})">${u.suspended ? "ચાલુ કરો" : "🚫 સસ્પેન્ડ"}</button>
+        </div>
+      `).join("");
+
+      const hSnap = await getDocs(query(collection(db, "help_tickets"), orderBy("createdAt", "desc")));
+      document.getElementById("ownerHelpList").innerHTML = hSnap.docs.map(d => {
+        const h = d.data();
+        return `<div style="padding:8px 0;border-bottom:1px solid #27272a;font-size:13px;"><strong style="color:#f472b6;">@${h.user}:</strong> ${h.message}</div>`;
+      }).join("") || "<p style='color:#71717a;font-size:12px;'>કોઈ હેલ્પ મેસેજ નથી.</p>";
+    }
+
+    window.ownerViral = (id, state) => updateDoc(doc(db, "posts", id), { viral: state, likes: increment(state ? 500 : 0) }).then(openOwnerPanel);
+    window.ownerPin = (id, state) => updateDoc(doc(db, "posts", id), { pinned: state }).then(openOwnerPanel);
+    window.ownerDelPost = (id) => { if (confirm("પોસ્ટ ડિલીટ કરવી છે?")) deleteDoc(doc(db, "posts", id)).then(openOwnerPanel); };
+    window.ownerSuspend = (id, state) => updateDoc(doc(db, "users", id), { suspended: state }).then(openOwnerPanel);
+
+    document.getElementById("saveBrandingBtn").onclick = async () => {
+      const appName = document.getElementById("adminAppNameInput").value.trim() || "N-gram";
+      const logoUrl = document.getElementById("adminLogoUrlInput").value.trim();
+      await setDoc(doc(db, "settings", "branding"), { appName, logoUrl });
+      alert("એપનું નામ અને લોગો સેવ થઈ ગયા! 🎨");
+    };
+
+    function startLiveListeners() {
+      onSnapshot(doc(db, "settings", "branding"), (snap) => { if (snap.exists()) { appBrand = { ...appBrand, ...snap.data() }; applyBranding(); } });
+      onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc")), (snap) => { allPosts = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderAllViews(); });
+      onSnapshot(collection(db, "users"), (snap) => { allUsers = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderChatUsersList(); renderAllViews(); });
+      onSnapshot(query(collection(db, "stories"), orderBy("createdAt", "desc")), (snap) => {
+        allStories = {}; snap.forEach(d => { const s = d.data(); if (!allStories[s.author]) allStories[s.author] = s.text; });
+      });
+      onSnapshot(query(collection(db, "chats"), orderBy("createdAt", "asc")), (snap) => {
+        allChats = snap.docs.map(d => d.data());
+        renderChatUsersList();
+        renderPrivateMessages();
       });
     }
 
-    document.getElementById("searchInput").oninput = (e) => { searchQuery = e.target.value.trim().toLowerCase(); renderAllViews(); };
+    document.getElementById("searchInput").oninput = (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      const matchedUsers = searchQuery ? allUsers.filter(u => u.username.toLowerCase().includes(searchQuery) || (u.displayName||"").toLowerCase().includes(searchQuery)) : [];
+      document.getElementById("searchUsersResults").innerHTML = matchedUsers.map(u => `<div class="chat-row" onclick="openUserProfile('${u.username}')"><strong>${u.displayName||u.username} (@${u.username})</strong><span>પ્રોફાઇલ →</span></div>`).join("");
+      renderAllViews();
+    };
     document.querySelectorAll(".tag-chip").forEach(c => {
       c.onclick = () => { document.querySelectorAll(".tag-chip").forEach(x => x.classList.remove("active")); c.classList.add("active"); activeTag = c.dataset.tag; renderAllViews(); };
     });
     document.querySelectorAll(".nav-item[data-tab]").forEach(b => b.onclick = () => showTab(b.dataset.tab));
-    document.getElementById("navPlusBtn").onclick = () => showTab("tabCreate");
-    document.getElementById("navOwnerBtn").onclick = () => openOwnerPanel();
 
+    applyBranding();
     updateAuthUI();
   </script>
 </body>
