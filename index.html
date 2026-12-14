@@ -12,21 +12,20 @@
     body { margin: 0; background: #09090b; color: #fafafa; padding-bottom: 70px; overflow-x: hidden; }
     .hidden { display: none !important; }
 
-    /* Header */
+    /* Top Home Header */
     header { position: sticky; top: 0; z-index: 50; background: rgba(9,9,11,0.95); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #27272a; }
     .head-left, .head-right { display: flex; align-items: center; gap: 12px; }
-    .brand-center { display: flex; align-items: center; gap: 8px; }
+    .brand-center { display: flex; align-items: center; gap: 8px; cursor: pointer; }
     .app-icon { width: 32px; height: 32px; border-radius: 9px; overflow: hidden; border: 1px solid #3f3f46; display: flex; align-items: center; justify-content: center; background: #18181b; }
     .app-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .brand-center h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.5px; background: linear-gradient(90deg, #fff, #d4d4d8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .icon-btn { background: none; border: none; color: #fafafa; padding: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; position: relative; }
+    .brand-center h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #fafafa; }
+    .icon-btn { background: none; border: none; color: #fafafa; padding: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
     /* Stories */
     .stories-bar { display: flex; gap: 14px; padding: 12px 14px; overflow-x: auto; border-bottom: 1px solid #18181b; scrollbar-width: none; }
     .stories-bar::-webkit-scrollbar { display: none; }
     .story-item { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 68px; cursor: pointer; }
     .story-ring { width: 64px; height: 64px; border-radius: 50%; padding: 2.5px; background: linear-gradient(45deg, #f59e0b, #ec4899, #8b5cf6); display: flex; align-items: center; justify-content: center; }
-    .story-ring.seen { background: #3f3f46; }
     .story-avatar { width: 100%; height: 100%; border-radius: 50%; background: #18181b; border: 2px solid #09090b; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; overflow: hidden; }
     .story-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .story-name { font-size: 11px; color: #d4d4d8; max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }/* Feed Posts */
@@ -80,24 +79,24 @@
     .nav-dp img { width: 100%; height: 100%; object-fit: cover; }
 
     /* Editor & Modals */
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 100; display: flex; flex-direction: column; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.94); z-index: 100; display: flex; flex-direction: column; overflow-y: auto; }
     .modal-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #27272a; }
     .share-btn { background: #3b82f6; color: #fff; border: none; border-radius: 8px; padding: 7px 16px; font-weight: 700; font-size: 14px; cursor: pointer; }
-    .editor-preview { width: 100%; max-height: 52vh; background: #000; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
-    .editor-preview img, .editor-preview video { max-width: 100%; max-height: 52vh; object-fit: contain; }
+    .editor-preview { width: 100%; max-height: 50vh; background: #000; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+    .editor-preview img, .editor-preview video { max-width: 100%; max-height: 50vh; object-fit: contain; }
     .filter-strip { display: flex; gap: 8px; padding: 12px 14px; overflow-x: auto; border-bottom: 1px solid #27272a; }
     .filter-chip { background: #18181b; color: #e4e4e7; border: 1px solid #3f3f46; border-radius: 20px; padding: 6px 14px; font-size: 12px; white-space: nowrap; cursor: pointer; }
     .filter-chip.active { background: #fafafa; color: #09090b; font-weight: 700; }
     .editor-inputs { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
     .dark-input { width: 100%; background: #18181b; border: 1px solid #27272a; border-radius: 10px; padding: 10px 12px; color: #fafafa; font-size: 14px; outline: none; }
   </style>
-</head><body>
-  <!-- Hidden File Inputs for Gallery & DP -->
+</head>
+<body>
   <input type="file" id="galleryInput" accept="image/*,video/*" class="hidden" />
   <input type="file" id="dpInput" accept="image/*" class="hidden" />
 
-  <!-- Top Header -->
-  <header>
+  <!-- Top Home Header -->
+  <header id="mainHomeHeader">
     <div class="head-left">
       <button class="icon-btn" onclick="openGallery()" title="નવી પોસ્ટ">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -134,8 +133,18 @@
     <div class="grid-3" id="searchGrid"></div>
   </main>
 
-  <!-- PROFILE VIEW -->
+  <!-- PROFILE VIEW (With Top 3-Line Menu & Dashboard) -->
   <main id="profileView" class="hidden">
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid #18181b; position:sticky; top:0; background:#09090b; z-index:40;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="icon-btn" onclick="openGallery()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+        <strong style="font-size:18px;" id="profileTopHandle">N-gram Official ⌄</strong>
+      </div>
+      <button class="icon-btn" onclick="openProfileDrawer()" title="મેનૂ">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+
     <div class="profile-top">
       <div class="profile-row">
         <div class="dp-wrap" onclick="document.getElementById('dpInput').click()" title="DP બદલો">
@@ -143,18 +152,25 @@
           <div class="dp-badge">+</div>
         </div>
         <div class="stats-row">
-          <div><div class="stat-num" id="statPosts">0</div><div class="stat-lbl">પોસ્ટ</div></div>
-          <div><div class="stat-num">1.2K</div><div class="stat-lbl">ફોલોઅર્સ</div></div>
-          <div><div class="stat-num">180</div><div class="stat-lbl">ફોલોઇંગ</div></div>
+          <div><div class="stat-num" id="statPosts">0</div><div class="stat-lbl">posts</div></div>
+          <div><div class="stat-num" id="statFollowers">4,086</div><div class="stat-lbl">followers</div></div>
+          <div><div class="stat-num">2,521</div><div class="stat-lbl">following</div></div>
         </div>
       </div>
       <div class="profile-bio">
         <strong id="profileDisplayName">N-gram Official</strong><br/>
         <span id="profileBioText" style="color:#d4d4d8;">✨ N-gram પર આપનું સ્વાગત છે | ફોટો અને રીલ્સ શેર કરો</span>
       </div>
+
+      <!-- Your Dashboard Card -->
+      <div onclick="openOwnerPanel()" style="background:#18181b; border:1px solid #27272a; border-radius:10px; padding:10px 14px; margin-top:12px; cursor:pointer;">
+        <div style="font-size:13px; font-weight:700;">Your dashboard</div>
+        <div style="font-size:12px; color:#a1a1aa; margin-top:2px;">↗ 32.4K views in the last 30 days.</div>
+      </div>
+
       <div class="profile-btns">
-        <button class="p-btn" onclick="editProfileInfo()">પ્રોફાઇલ એડિટ કરો</button>
-        <button class="p-btn" onclick="document.getElementById('dpInput').click()">DP બદલો</button>
+        <button class="p-btn" onclick="editProfileInfo()">Edit profile</button>
+        <button class="p-btn" onclick="alert('પ્રોફાઇલ લિંક કોપી થઈ ગઈ!')">Share profile</button>
       </div>
     </div>
 
@@ -174,7 +190,9 @@
       </button>
     </div>
     <div class="grid-3" id="profileGrid"></div>
-  </main><!-- Bottom Navigation with Center Plus Button -->
+  </main>
+
+  <!-- Bottom Navigation with Center Plus Button -->
   <nav class="bottom-nav">
     <button class="nav-btn active" id="nav-home" onclick="switchPage('home')">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg>
@@ -214,12 +232,58 @@
       <input type="text" id="overlayInput" class="dark-input" placeholder="ફોટો/વીડિયો પર લખવા માટે ટેક્સ્ટ (વૈકલ્પિક)..." oninput="document.getElementById('previewOverlay').innerText = this.value" />
       <input type="text" id="captionInput" class="dark-input" placeholder="કેપ્શન અને હેશટેગ લખો (દા.ત. #Ngram #Timli)..." />
     </div>
-  </div><script>
+  </div>
+
+  <!-- Instagram-style 3-Line Menu Drawer -->
+  <div id="profileDrawer" class="hidden" onclick="if(event.target===this)this.classList.add('hidden')" style="position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:95; display:flex; align-items:flex-end;">
+    <div style="width:100%; background:#18181b; border-top-left-radius:18px; border-top-right-radius:18px; padding:12px 16px 28px; border-top:1px solid #27272a;">
+      <div style="width:40px; height:4px; background:#3f3f46; border-radius:4px; margin:0 auto 14px;"></div>
+      <div onclick="document.getElementById('profileDrawer').classList.add('hidden'); openOwnerPanel();" style="padding:14px 10px; border-bottom:1px solid #27272a; display:flex; align-items:center; gap:12px; font-weight:700; font-size:15px; cursor:pointer; color:#f59e0b;">
+        <span>👑</span> <span>માલિક પેનલ (Suspend, Pin, Viral)</span>
+      </div>
+      <div onclick="document.getElementById('profileDrawer').classList.add('hidden'); editProfileInfo();" style="padding:14px 10px; border-bottom:1px solid #27272a; display:flex; align-items:center; gap:12px; font-size:15px; cursor:pointer;">
+        <span>⚙️</span> <span>Settings and activity</span>
+      </div>
+      <div onclick="document.getElementById('profileDrawer').classList.add('hidden'); document.getElementById('dpInput').click();" style="padding:14px 10px; display:flex; align-items:center; gap:12px; font-size:15px; cursor:pointer;">
+        <span>🖼️</span> <span>Change Profile Photo (DP)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner Panel Modal (Suspend, Pin, Viral) -->
+  <div id="ownerModal" class="modal-bg hidden">
+    <div class="modal-top">
+      <button class="icon-btn" onclick="document.getElementById('ownerModal').classList.add('hidden')" style="font-size:15px;">✕ બંધ કરો</button>
+      <strong>👑 માલિક પેનલ</strong>
+      <button class="share-btn" onclick="saveOwnerSettings()">સેવ કરો</button>
+    </div>
+    <div class="editor-inputs">
+      <label style="font-size:12px; color:#a1a1aa;">ફોલોઅર્સ સંખ્યા બતાવો</label>
+      <input type="text" id="ownerFollowers" class="dark-input" value="4,086" />
+
+      <div style="margin-top:8px; font-weight:700; font-size:14px; border-top:1px solid #27272a; padding-top:12px;">🚫 યુઝર આઈડી સસ્પેન્ડ કંટ્રોલ</div>
+      <div id="ownerUsersList" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+      <div style="margin-top:8px; font-weight:700; font-size:14px; border-top:1px solid #27272a; padding-top:12px;">📌 પોસ્ટ પિન અને 🔥 વાયરલ કંટ્રોલ</div>
+      <div id="ownerPostsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const OWNER_PIN = '1234';
+
     let profile = JSON.parse(localStorage.getItem('ngram_profile') || 'null') || {
       name: 'N-gram Official',
       bio: '✨ N-gram પર આપનું સ્વાગત છે | ફોટો અને રીલ્સ શેર કરો',
-      dp: './IMG_20261213_193651.jpg'
+      dp: './IMG_20261213_193651.jpg',
+      followers: '4,086'
     };
+
+    let usersList = JSON.parse(localStorage.getItem('ngram_users') || 'null') || [
+      { id: 'N-gram Official', suspended: false },
+      { id: 'timli_king', suspended: false },
+      { id: 'garba_queen', suspended: false }
+    ];
 
     let posts = JSON.parse(localStorage.getItem('ngram_posts') || 'null') || [
       {
@@ -236,6 +300,8 @@
         reposts: 3,
         reposted: false,
         views: '26.5K',
+        pinned: false,
+        viral: false,
         tagged: true,
         time: 'હમણાં જ'
       }
@@ -252,9 +318,11 @@
     }
 
     function updateProfileUI() {
+      document.getElementById('profileTopHandle').innerText = profile.name + ' ⌄';
       document.getElementById('profileDisplayName').innerText = profile.name;
       document.getElementById('profileBioText').innerText = profile.bio;
       document.getElementById('statPosts').innerText = posts.length;
+      document.getElementById('statFollowers').innerText = profile.followers || '4,086';
       const dpHtml = profile.dp ? `<img src="${profile.dp}" alt="DP">` : profile.name[0].toUpperCase();
       document.getElementById('profileDpBox').innerHTML = dpHtml;
       document.getElementById('navDpBox').innerHTML = dpHtml;
@@ -280,13 +348,13 @@
     function renderFeed() {
       const container = document.getElementById('feedContainer');
       const reelsContainer = document.getElementById('reelsContainer');
-      const htmlList = posts.map(p => `
+      container.innerHTML = posts.map(p => `
         <div class="post-card">
           <div class="post-header">
             <div class="post-user">
               <div class="post-avatar">${profile.dp ? `<img src="${profile.dp}">` : p.user[0]}</div>
               <div>
-                <div class="post-username">${p.user}</div>
+                <div class="post-username">${p.user} ${p.pinned ? '📌' : ''} ${p.viral ? '🔥' : ''}</div>
                 <div class="post-tag">${p.tag || ''}</div>
               </div>
             </div>
@@ -317,8 +385,8 @@
           <div class="post-caption"><strong>${p.user}</strong> ${p.caption}</div>
           <div class="post-time">${p.time}</div>
         </div>
-      `);
-      container.innerHTML = htmlList.join('');
+      `).join('');
+
       const reelPosts = posts.filter(p => p.type === 'video');
       reelsContainer.innerHTML = reelPosts.length
         ? reelPosts.map(p => `<div class="post-card"><div class="post-media"><video src="${p.src}" style="filter:${p.filter}" controls playsinline loop></video></div><div class="post-caption" style="padding-top:8px;"><strong>${p.user}</strong> ${p.caption}</div></div>`).join('')
@@ -339,6 +407,7 @@
       grid.innerHTML = filtered.map(p => `
         <div class="grid-item">
           ${p.type === 'video' ? `<video src="${p.src}" style="filter:${p.filter}" muted></video><span class="grid-type">▶</span>` : `<img src="${p.src}" style="filter:${p.filter}">`}
+          ${p.pinned ? '<span class="grid-type" style="left:6px; right:auto;">📌</span>' : ''}
           <div class="grid-views">👁 ${p.views || '1.1K'}</div>
         </div>
       `).join('');
@@ -368,11 +437,11 @@
         const nav = document.getElementById('nav-' + v);
         if (nav) nav.classList.toggle('active', v === page);
       });
+      document.getElementById('mainHomeHeader').classList.toggle('hidden', page === 'profile');
       if (page === 'search') renderSearch();
       if (page === 'profile') renderProfileGrid();
     }
 
-    /* Open Gallery directly on + click */
     function openGallery() {
       const inp = document.getElementById('galleryInput');
       inp.value = '';
@@ -415,6 +484,12 @@
 
     function publishPost() {
       if (!draftMedia) return;
+      const me = usersList.find(u => u.id === profile.name);
+      if (me && me.suspended) {
+        alert('🚫 તમારી આઈડી માલિક દ્વારા સસ્પેન્ડ કરવામાં આવી છે, તમે પોસ્ટ કરી શકતા નથી!');
+        closeEditor();
+        return;
+      }
       const caption = document.getElementById('captionInput').value.trim() || 'નવી પોસ્ટ ✨ #Ngram';
       const overlay = document.getElementById('overlayInput').value.trim();
       posts.unshift({
@@ -431,6 +506,8 @@
         reposts: 0,
         reposted: false,
         views: '105',
+        pinned: false,
+        viral: false,
         tagged: false,
         time: 'હમણાં જ'
       });
@@ -440,7 +517,6 @@
       switchPage('home');
     }
 
-    /* Change Profile DP from Gallery */
     document.getElementById('dpInput').addEventListener('change', function(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -493,46 +569,9 @@
       }
     }
 
-    function renderAll() {
-      updateProfileUI();
-      renderStories();
-      renderFeed();
-      renderProfileGrid();
+    function openProfileDrawer() {
+      document.getElementById('profileDrawer').classList.remove('hidden');
     }
-
-    renderAll();
-
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js');
-    }
-  </script>
-</body>
-</html>
-<button class="icon-btn" onclick="openOwnerPanel()" title="માલિક પેનલ">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      </button><!-- Owner Panel Modal (Suspend, Pin, Viral) -->
-  <div id="ownerModal" class="modal-bg hidden" style="overflow-y:auto;">
-    <div class="modal-top">
-      <button class="icon-btn" onclick="document.getElementById('ownerModal').classList.add('hidden')" style="font-size:15px;">✕ બંધ કરો</button>
-      <strong>👑 માલિક પેનલ</strong>
-      <button class="share-btn" onclick="saveOwnerSettings()">સેવ કરો</button>
-    </div>
-    <div class="editor-inputs">
-      <label style="font-size:12px; color:#a1a1aa;">ફોલોઅર્સ સંખ્યા બતાવો</label>
-      <input type="text" id="ownerFollowers" class="dark-input" value="1.2K" />
-
-      <div style="margin-top:8px; font-weight:700; font-size:14px; border-top:1px solid #27272a; padding-top:12px;">🚫 યુઝર આઈડી સસ્પેન્ડ કંટ્રોલ</div>
-      <div id="ownerUsersList" style="display:flex; flex-direction:column; gap:8px;"></div>
-
-      <div style="margin-top:8px; font-weight:700; font-size:14px; border-top:1px solid #27272a; padding-top:12px;">📌 પોસ્ટ પિન અને 🔥 વાયરલ કંટ્રોલ</div>
-      <div id="ownerPostsList" style="display:flex; flex-direction:column; gap:8px;"></div>
-    </div>
-  </div>const OWNER_PIN = '1234'; // તમારો માલિક પાસવર્ડ
-    let usersList = JSON.parse(localStorage.getItem('ngram_users') || 'null') || [
-      { id: 'N-gram Official', suspended: false },
-      { id: 'timli_king', suspended: false },
-      { id: 'garba_queen', suspended: false }
-    ];
 
     function openOwnerPanel() {
       const pin = prompt('માલિક પેનલ ખોલવા પાસવર્ડ નાખો (1234):');
@@ -540,7 +579,7 @@
         if (pin !== null) alert('ખોટો પાસવર્ડ!');
         return;
       }
-      document.getElementById('ownerFollowers').value = document.querySelectorAll('.stat-num')[1].innerText;
+      document.getElementById('ownerFollowers').value = profile.followers || '4,086';
       renderOwnerControls();
       document.getElementById('ownerModal').classList.remove('hidden');
     }
@@ -600,17 +639,26 @@
 
     function saveOwnerSettings() {
       const followers = document.getElementById('ownerFollowers').value.trim();
-      if (followers) document.querySelectorAll('.stat-num')[1].innerText = followers;
+      if (followers) {
+        profile.followers = followers;
+        saveData();
+        updateProfileUI();
+      }
       document.getElementById('ownerModal').classList.add('hidden');
     }
 
-    const oldPublish = publishPost;
-    publishPost = function() {
-      const me = usersList.find(u => u.id === profile.name);
-      if (me && me.suspended) {
-        alert('🚫 તમારી આઈડી માલિક દ્વારા સસ્પેન્ડ કરવામાં આવી છે, તમે પોસ્ટ કરી શકતા નથી!');
-        closeEditor();
-        return;
-      }
-      oldPublish();
-    };
+    function renderAll() {
+      updateProfileUI();
+      renderStories();
+      renderFeed();
+      renderProfileGrid();
+    }
+
+    renderAll();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
