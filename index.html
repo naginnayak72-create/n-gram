@@ -508,3 +508,109 @@
   </script>
 </body>
 </html>
+<button class="icon-btn" onclick="openOwnerPanel()" title="માલિક પેનલ">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button><!-- Owner Panel Modal (Suspend, Pin, Viral) -->
+  <div id="ownerModal" class="modal-bg hidden" style="overflow-y:auto;">
+    <div class="modal-top">
+      <button class="icon-btn" onclick="document.getElementById('ownerModal').classList.add('hidden')" style="font-size:15px;">✕ બંધ કરો</button>
+      <strong>👑 માલિક પેનલ</strong>
+      <button class="share-btn" onclick="saveOwnerSettings()">સેવ કરો</button>
+    </div>
+    <div class="editor-inputs">
+      <label style="font-size:12px; color:#a1a1aa;">ફોલોઅર્સ સંખ્યા બતાવો</label>
+      <input type="text" id="ownerFollowers" class="dark-input" value="1.2K" />
+
+      <div style="margin-top:8px; font-weight:700; font-size:14px; border-top:1px solid #27272a; padding-top:12px;">🚫 યુઝર આઈડી સસ્પેન્ડ કંટ્રોલ</div>
+      <div id="ownerUsersList" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+      <div style="margin-top:8px; font-weight:700; font-size:14px; border-top:1px solid #27272a; padding-top:12px;">📌 પોસ્ટ પિન અને 🔥 વાયરલ કંટ્રોલ</div>
+      <div id="ownerPostsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>const OWNER_PIN = '1234'; // તમારો માલિક પાસવર્ડ
+    let usersList = JSON.parse(localStorage.getItem('ngram_users') || 'null') || [
+      { id: 'N-gram Official', suspended: false },
+      { id: 'timli_king', suspended: false },
+      { id: 'garba_queen', suspended: false }
+    ];
+
+    function openOwnerPanel() {
+      const pin = prompt('માલિક પેનલ ખોલવા પાસવર્ડ નાખો (1234):');
+      if (pin !== OWNER_PIN) {
+        if (pin !== null) alert('ખોટો પાસવર્ડ!');
+        return;
+      }
+      document.getElementById('ownerFollowers').value = document.querySelectorAll('.stat-num')[1].innerText;
+      renderOwnerControls();
+      document.getElementById('ownerModal').classList.remove('hidden');
+    }
+
+    function renderOwnerControls() {
+      document.getElementById('ownerUsersList').innerHTML = usersList.map((u, idx) => `
+        <div style="background:#18181b; padding:10px; border-radius:10px; display:flex; align-items:center; justify-content:space-between;">
+          <span style="font-size:13px; font-weight:600;">@${u.id} ${u.suspended ? '<span style="color:#ef4444;">(સસ્પેન્ડ)</span>' : ''}</span>
+          <button class="p-btn" style="flex:none; padding:6px 12px; background:${u.suspended ? '#22c55e' : '#ef4444'};" onclick="toggleSuspend(${idx})">
+            ${u.suspended ? 'ચાલુ કરો' : 'સસ્પેન્ડ કરો'}
+          </button>
+        </div>
+      `).join('');
+
+      document.getElementById('ownerPostsList').innerHTML = posts.map(p => `
+        <div style="background:#18181b; padding:10px; border-radius:10px; display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:13px; font-weight:600;">${p.pinned ? '📌 ' : ''}${p.viral ? '🔥 ' : ''}${p.caption}</div>
+          <div style="display:flex; gap:6px;">
+            <button class="p-btn" style="padding:6px; background:${p.pinned ? '#3b82f6' : '#27272a'};" onclick="togglePinPost(${p.id})">${p.pinned ? '📌 અન-પિન' : '📌 પિન કરો'}</button>
+            <button class="p-btn" style="padding:6px; background:${p.viral ? '#f59e0b' : '#27272a'}; color:${p.viral ? '#000' : '#fff'};" onclick="makeViralPost(${p.id})">🔥 વાયરલ કરો</button>
+            <button class="p-btn" style="padding:6px; background:#ef4444;" onclick="deletePost(${p.id}); renderOwnerControls();">ડિલીટ</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleSuspend(idx) {
+      usersList[idx].suspended = !usersList[idx].suspended;
+      localStorage.setItem('ngram_users', JSON.stringify(usersList));
+      renderOwnerControls();
+      alert(usersList[idx].id + (usersList[idx].suspended ? ' આઈડી સસ્પેન્ડ કરી દેવામાં આવી છે!' : ' આઈડી ફરી ચાલુ થઈ ગઈ છે!'));
+    }
+
+    function togglePinPost(id) {
+      const p = posts.find(x => x.id === id);
+      if (!p) return;
+      p.pinned = !p.pinned;
+      posts.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      saveData();
+      renderAll();
+      renderOwnerControls();
+    }
+
+    function makeViralPost(id) {
+      const p = posts.find(x => x.id === id);
+      if (!p) return;
+      p.viral = true;
+      p.likes += 5420;
+      p.reposts += 310;
+      p.views = '158.4K 🔥';
+      posts = [p, ...posts.filter(x => x.id !== id)];
+      saveData();
+      renderAll();
+      renderOwnerControls();
+      alert('🔥 આ પોસ્ટ હવે વાયરલ થઈ ગઈ છે (158.4K વ્યુઝ)!');
+    }
+
+    function saveOwnerSettings() {
+      const followers = document.getElementById('ownerFollowers').value.trim();
+      if (followers) document.querySelectorAll('.stat-num')[1].innerText = followers;
+      document.getElementById('ownerModal').classList.add('hidden');
+    }
+
+    const oldPublish = publishPost;
+    publishPost = function() {
+      const me = usersList.find(u => u.id === profile.name);
+      if (me && me.suspended) {
+        alert('🚫 તમારી આઈડી માલિક દ્વારા સસ્પેન્ડ કરવામાં આવી છે, તમે પોસ્ટ કરી શકતા નથી!');
+        closeEditor();
+        return;
+      }
+      oldPublish();
+    };
