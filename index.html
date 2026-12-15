@@ -512,3 +512,32 @@
   };
 })();
 </script>
+<script>
+(function(){
+  const logo = "IMG_20261213_193651.jpg";
+  // 1. ઉપરનો વાદળી N લોગો હટાવીને નવો લોગો મૂકવો
+  const topSvg = document.querySelector('.top-bar svg');
+  if(topSvg){
+    const img = document.createElement('img');
+    img.src = logo;
+    img.style.cssText = 'width:32px;height:32px;border-radius:10px;object-fit:cover;box-shadow:0 0 10px rgba(236,72,153,0.6);';
+    topSvg.replaceWith(img);
+  }
+  const fav = document.querySelector('link[rel="icon"]');
+  if(fav) fav.href = logo;
+
+  // 2. સ્ટોરી, પોસ્ટ અને પ્રોફાઇલમાંથી બધા જૂના વાદળી N હટાવીને નવો લોગો મૂકવો
+  if(typeof prof !== 'undefined' && prof.dp.startsWith('data:image/svg')) prof.dp = logo;
+  if(typeof users !== 'undefined') users.forEach(u => {
+    if(u.dp && u.dp.startsWith('data:image/svg')) u.dp = logo;
+    if(u.story && u.story.src && u.story.src.startsWith('data:image/svg')) u.story.src = logo;
+  });
+  if(typeof posts !== 'undefined') posts.forEach(p => {
+    if(p.dp && p.dp.startsWith('data:image/svg')) p.dp = logo;
+  });
+  if(typeof save === 'function') save();
+  if(typeof renSt === 'function') renSt();
+  if(typeof renFeed === 'function') renFeed();
+  if(typeof renProf === 'function') renProf();
+})();
+</script>
