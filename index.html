@@ -901,3 +901,243 @@
       if (saveReplay) switchPage('home');
     }
   </script>
+<input type="file" id="cameraInput" accept="image/*,video/*" capture="environment" class="hidden" />
+  <input type="file" id="audioVideoInput" accept="video/*,audio/*" class="hidden" />
+
+  <!-- Plus (+) Menu: Go Live & Create Post -->
+  <div id="plusChoiceModal" class="hidden" onclick="if(event.target===this)this.classList.add('hidden')" style="position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:95; display:flex; align-items:flex-end;">
+    <div style="width:100%; background:#18181b; border-top-left-radius:18px; border-top-right-radius:18px; padding:14px 16px 28px; border-top:1px solid #27272a;">
+      <div style="width:40px; height:4px; background:#3f3f46; border-radius:4px; margin:0 auto 14px;"></div>
+      <div onclick="document.getElementById('plusChoiceModal').classList.add('hidden'); startGoLive();" style="padding:14px 8px; border-bottom:1px solid #27272a; font-weight:700; font-size:15px; color:#ef4444; cursor:pointer;">🔴 લાઈવ થવું (Go Live)</div>
+      <div onclick="document.getElementById('plusChoiceModal').classList.add('hidden'); openGalleryOnly();" style="padding:14px 8px; border-bottom:1px solid #27272a; font-weight:700; font-size:15px; cursor:pointer;">🖼️ પોસ્ટ મેલવી - ગેલેરીમાંથી (Gallery)</div>
+      <div onclick="document.getElementById('plusChoiceModal').classList.add('hidden'); openCamera();" style="padding:14px 8px; font-weight:700; font-size:15px; cursor:pointer;">📸 પોસ્ટ મેલવી - કેમેરાથી (Camera)</div>
+    </div>
+  </div>
+
+  <!-- Full Screen Live Streaming UI -->
+  <div id="liveModal" class="modal-bg hidden">
+    <div style="position:relative; flex:1; background:#000; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between;">
+      <video id="liveVideoFeed" autoplay playsinline muted style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;"></video>
+      <div style="position:relative; z-index:10; display:flex; align-items:center; justify-content:space-between; padding:14px 16px; background:linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="background:#ef4444; color:#fff; padding:4px 10px; border-radius:6px; font-size:12px; font-weight:800;">LIVE</span>
+          <span style="background:rgba(0,0,0,0.6); color:#fff; padding:4px 10px; border-radius:6px; font-size:12px; font-weight:700;">👁 <span id="liveViewersCount">1</span></span>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button onclick="switchLiveCamera()" style="background:rgba(0,0,0,0.6); border:none; color:#fff; width:36px; height:36px; border-radius:50%; font-size:16px; cursor:pointer;">🔄</button>
+          <button onclick="endGoLive()" style="background:#ef4444; border:none; color:#fff; padding:7px 14px; border-radius:18px; font-size:13px; font-weight:700; cursor:pointer;">End</button>
+        </div>
+      </div>
+      <div style="position:relative; z-index:10; padding:12px 14px; background:linear-gradient(to top, rgba(0,0,0,0.85), transparent);">
+        <div id="liveChatBox" style="max-height:130px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-bottom:10px; font-size:13px;">
+          <div style="color:#a1a1aa;">🔴 તમે હવે લાઈવ છો!</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="text" id="liveCommentInput" class="dark-input" placeholder="લાઈવમાં કોમેન્ટ લખો..." style="background:rgba(24,24,27,0.8); border-radius:20px;" />
+          <button onclick="sendLiveComment()" style="background:#3b82f6; border:none; color:#fff; padding:9px 14px; border-radius:20px; font-weight:700; cursor:pointer;">મોકલો</button>
+          <button onclick="sendLiveHeart()" style="background:rgba(239,68,68,0.2); border:1px solid #ef4444; color:#fff; width:38px; height:38px; border-radius:50%; font-size:16px; cursor:pointer;">❤️</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Set real initial followers to 0 instead of fake 4,086
+    if (profile.followers === '4,086' || profile.followers === '1.2K') {
+      profile.followers = '0';
+      saveData();
+      updateProfileUI();
+    }
+
+    // Upgrade Editor Modal with Audio from Gallery Video, Stickers & Next ->
+    (function upgradeEditor() {
+      const modal = document.getElementById('editorModal');
+      if (!modal) return;
+      const topBar = modal.querySelector('.modal-top');
+      if (topBar) {
+        topBar.innerHTML = `
+          <button class="icon-btn" onclick="closeEditor()" style="background:#27272a; border-radius:50%; width:34px; height:34px;">✕</button>
+          <div onclick="pickGalleryAudio()" style="background:#27272a; padding:6px 14px; border-radius:20px; display:flex; align-items:center; gap:8px; cursor:pointer; max-width:65%;">
+            <span>🎵</span>
+            <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              <div id="selectedAudioTitle" style="font-size:13px; font-weight:700;">Explore audio</div>
+              <div style="font-size:11px; color:#a1a1aa;">Tap to take song from gallery video</div>
+            </div>
+          </div>
+          <span style="width:34px;"></span>
+        `;
+      }
+      const bottomTools = document.createElement('div');
+      bottomTools.style.cssText = 'display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-top:1px solid #27272a; background:#09090b; margin-top:auto;';
+      bottomTools.innerHTML = `
+        <div style="display:flex; gap:10px;">
+          <button onclick="pickGalleryAudio()" style="background:#18181b; border:1px solid #27272a; color:#fff; border-radius:10px; padding:8px 12px; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:11px; cursor:pointer;"><span style="font-size:16px;">🎵</span><span>Audio</span></button>
+          <button onclick="document.getElementById('overlayInput').focus()" style="background:#18181b; border:1px solid #27272a; color:#fff; border-radius:10px; padding:8px 12px; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:11px; cursor:pointer;"><span style="font-size:16px; font-weight:800;">Aa</span><span>Text</span></button>
+          <button onclick="addQuickSticker()" style="background:#18181b; border:1px solid #27272a; color:#fff; border-radius:10px; padding:8px 12px; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:11px; cursor:pointer;"><span style="font-size:16px;">😊</span><span>Stickers</span></button>
+        </div>
+        <button onclick="publishPost()" style="background:#4f46e5; color:#fff; border:none; border-radius:22px; padding:11px 20px; font-weight:700; font-size:14px; cursor:pointer;">Next →</button>
+      `;
+      modal.appendChild(bottomTools);
+    })();
+
+    // Plus (+) Menu: Go Live & Create Post
+    openGallery = function() {
+      document.getElementById('plusChoiceModal').classList.remove('hidden');
+    };
+    function openGalleryOnly() {
+      const i = document.getElementById('galleryInput');
+      i.value = '';
+      i.click();
+    }
+    function openCamera() {
+      const c = document.getElementById('cameraInput');
+      c.value = '';
+      c.click();
+    }
+
+    document.getElementById('cameraInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      draftType = file.type.startsWith('video') ? 'video' : 'image';
+      draftFilter = 'none';
+      const r = new FileReader();
+      r.onload = ev => {
+        draftMedia = ev.target.result;
+        document.getElementById('editorPreviewBox').innerHTML =
+          (draftType === 'video' ? `<video id="previewMedia" src="${draftMedia}" controls playsinline></video>` : `<img id="previewMedia" src="${draftMedia}">`) +
+          `<div class="post-overlay-text" id="previewOverlay"></div>`;
+        document.getElementById('overlayInput').value = '';
+        document.getElementById('captionInput').value = '';
+        document.getElementById('editorModal').classList.remove('hidden');
+      };
+      r.readAsDataURL(file);
+    });
+
+    // Gallery Video Audio Extraction
+    let draftAudio = null, draftAudioName = '', previewAudioEl = null;
+    function pickGalleryAudio() {
+      const inp = document.getElementById('audioVideoInput');
+      inp.value = '';
+      inp.click();
+    }
+    document.getElementById('audioVideoInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      draftAudioName = file.name.replace(/\.[^/.]+$/, '');
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        draftAudio = ev.target.result;
+        document.getElementById('selectedAudioTitle').innerText = '🎵 ' + draftAudioName;
+        const pm = document.getElementById('previewMedia');
+        if (pm && pm.tagName === 'VIDEO') pm.muted = true;
+        if (previewAudioEl) previewAudioEl.pause();
+        previewAudioEl = new Audio(draftAudio);
+        previewAudioEl.loop = true;
+        previewAudioEl.play();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function addQuickSticker() {
+      const s = prompt('સ્ટીકર પસંદ કરો (🔥, ❤️, 🎉, 😎, 🎶):', '🔥');
+      if (s) {
+        const inp = document.getElementById('overlayInput');
+        inp.value = (inp.value + ' ' + s).trim();
+        document.getElementById('previewOverlay').innerText = inp.value;
+      }
+    }
+
+    const baseCloseEditor = closeEditor;
+    closeEditor = function() {
+      if (previewAudioEl) { previewAudioEl.pause(); previewAudioEl = null; }
+      draftAudio = null; draftAudioName = '';
+      const t = document.getElementById('selectedAudioTitle');
+      if (t) t.innerText = 'Explore audio';
+      baseCloseEditor();
+    };
+
+    const basePublishPost = publishPost;
+    publishPost = function() {
+      if (previewAudioEl) { previewAudioEl.pause(); previewAudioEl = null; }
+      const savedAudio = draftAudio, savedAudioName = draftAudioName;
+      basePublishPost();
+      if (savedAudio && posts.length) {
+        posts[0].audio = savedAudio;
+        posts[0].audioName = savedAudioName;
+        saveData();
+        renderAll();
+      }
+      draftAudio = null; draftAudioName = '';
+    };
+
+    const baseRenderFeed = renderFeed;
+    renderFeed = function() {
+      baseRenderFeed();
+      document.querySelectorAll('.post-card').forEach((card, idx) => {
+        const p = posts[idx];
+        if (p && p.audio) {
+          const mediaBox = card.querySelector('.post-media');
+          const vid = mediaBox.querySelector('video');
+          if (vid) vid.muted = true;
+          const badge = document.createElement('div');
+          badge.style.cssText = 'position:absolute; top:10px; left:10px; background:rgba(0,0,0,0.75); padding:5px 10px; border-radius:16px; font-size:11px; font-weight:600; cursor:pointer; z-index:10;';
+          badge.innerText = '🎵 ' + (p.audioName || 'Gallery Audio') + ' (Tap)';
+          const aud = new Audio(p.audio);
+          aud.loop = true;
+          badge.onclick = function() {
+            if (aud.paused) { aud.play(); badge.innerText = '🔊 ' + (p.audioName || 'Playing'); }
+            else { aud.pause(); badge.innerText = '🔇 ' + (p.audioName || 'Paused'); }
+          };
+          mediaBox.appendChild(badge);
+        }
+      });
+    };
+    renderFeed();
+
+    // Go Live Streaming Functions
+    let liveStreamObj = null, liveFacing = 'user';
+    async function startGoLive() {
+      try {
+        if (liveStreamObj) liveStreamObj.getTracks().forEach(t => t.stop());
+        liveStreamObj = await navigator.mediaDevices.getUserMedia({ video: { facingMode: liveFacing }, audio: true });
+        document.getElementById('liveVideoFeed').srcObject = liveStreamObj;
+        document.getElementById('liveModal').classList.remove('hidden');
+      } catch (err) {
+        alert('લાઈવ થવા માટે બ્રાઉઝરમાં કેમેરા પરમિશન ચાલુ કરો!');
+      }
+    }
+    function switchLiveCamera() {
+      liveFacing = liveFacing === 'user' ? 'environment' : 'user';
+      startGoLive();
+    }
+    function sendLiveComment() {
+      const inp = document.getElementById('liveCommentInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const box = document.getElementById('liveChatBox');
+      box.insertAdjacentHTML('beforeend', `<div><strong>${profile.name}:</strong> ${txt}</div>`);
+      box.scrollTop = box.scrollHeight;
+      inp.value = '';
+    }
+    function sendLiveHeart() {
+      const box = document.getElementById('liveChatBox');
+      box.insertAdjacentHTML('beforeend', `<div style="color:#f43f5e;">❤️ ${profile.name} એ લાઈક મોકલી!</div>`);
+      box.scrollTop = box.scrollHeight;
+    }
+    function endGoLive() {
+      const saveReplay = confirm('લાઈવ પૂરું થયું! શું આ લાઈવની પોસ્ટ ફીડમાં મેલવી છે?');
+      if (saveReplay) {
+        const vid = document.getElementById('liveVideoFeed');
+        const canvas = document.createElement('canvas');
+        canvas.width = vid.videoWidth || 640;
+        canvas.height = vid.videoHeight || 640;
+        canvas.getContext('2d').drawImage(vid, 0, 0, canvas.width, canvas.height);
+        posts.unshift({ id: Date.now(), user: profile.name, tag: '🔴 Was Live', type: 'image', src: canvas.toDataURL('image/jpeg', 0.85), filter: 'none', overlay: '🔴 LIVE Replay', caption: profile.name + ' લાઈવ થયા હતા! 🔥 #NgramLive', likes: 1, liked: true, reposts: 0, reposted: false, views: '1 view', pinned: false, viral: false, tagged: false, time: 'હમણાં જ' });
+        saveData(); renderAll();
+      }
+      if (liveStreamObj) { liveStreamObj.getTracks().forEach(t => t.stop()); liveStreamObj = null; }
+      document.getElementById('liveModal').classList.add('hidden');
+      if (saveReplay) switchPage('home');
+    }
+  </script></body>
+</html>
