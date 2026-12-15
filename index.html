@@ -1,1 +1,462 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>N-gram</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='ng' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2306b6d4'/%3E%3Cstop offset='50%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='32' fill='url(%23ng)'/%3E%3Cpath d='M36 86V34h13l23 33V34h12v52H72L48 52v34H36z' fill='%23fff'/%3E%3Ccircle cx='88' cy='28' r='8' fill='%23facc15'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#070b14" />
+  <style>
+    :root { --bg:#070b14; --card:#0f172a; --elev:#1e293b; --bdr:rgba(148,163,184,0.16); --grad:linear-gradient(135deg,#06b6d4,#3b82f6); --txt:#f8fafc; --mut:#94a3b8; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; -webkit-tap-highlight-color:transparent; }
+    body { background:var(--bg); color:var(--txt); padding-bottom:84px; overflow-x:hidden; }
+    .hidden { display:none !important; }
+    button { cursor:pointer; font-family:inherit; }
 
+    .top-bar { position:sticky; top:0; z-index:30; background:rgba(7,11,20,0.92); backdrop-filter:blur(12px); display:flex; align-items:center; justify-content:space-between; padding:11px 15px; border-bottom:1px solid var(--bdr); }
+    .pill { background:var(--elev); border:1px solid var(--bdr); color:var(--txt); width:36px; height:36px; border-radius:12px; font-size:16px; display:flex; align-items:center; justify-content:center; position:relative; }
+    .dot { position:absolute; top:5px; right:5px; width:8px; height:8px; border-radius:50%; background:#ef4444; }
+
+    /* Stories */
+    .stories { display:flex; gap:12px; padding:13px 15px; overflow-x:auto; scrollbar-width:none; }
+    .stories::-webkit-scrollbar { display:none; }
+    .s-card { display:flex; flex-direction:column; align-items:center; width:72px; flex-shrink:0; cursor:pointer; }
+    .sq-ring { width:66px; height:66px; border-radius:20px; padding:2.5px; background:var(--elev); position:relative; }
+    .sq-ring.on { background:linear-gradient(135deg,#06b6d4,#6366f1,#ec4899); }
+    .sq-ring img { width:100%; height:100%; border-radius:17px; object-fit:cover; border:2px solid var(--bg); }
+    .s-plus { position:absolute; bottom:-3px; right:-3px; width:22px; height:22px; border-radius:8px; background:var(--grad); color:#fff; font-size:14px; font-weight:800; display:flex; align-items:center; justify-content:center; border:2px solid var(--bg); }
+    .s-lbl { font-size:11.5px; margin-top:6px; color:var(--mut); max-width:70px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+    /* Feed Cards */
+    .post { margin:10px 12px 16px; background:var(--card); border:1px solid var(--bdr); border-radius:20px; overflow:hidden; }
+    .p-head { display:flex; align-items:center; justify-content:space-between; padding:11px 14px; }
+    .p-user { display:flex; align-items:center; gap:10px; cursor:pointer; }
+    .p-user img { width:38px; height:38px; border-radius:12px; object-fit:cover; }
+    .p-media { width:100%; max-height:460px; background:#020617; position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden; user-select:none; }
+    .p-media img, .p-media video { width:100%; max-height:460px; object-fit:cover; display:block; }
+    .p-ov { position:absolute; bottom:16px; left:16px; right:16px; text-align:center; font-size:18px; font-weight:800; text-shadow:0 2px 10px #000; pointer-events:none; }
+    .heart-pop { position:absolute; font-size:74px; pointer-events:none; animation:pop 0.7s ease forwards; z-index:20; }
+    @keyframes pop { 0%{transform:scale(0.3);opacity:0} 40%{transform:scale(1.2);opacity:1} 100%{transform:scale(1);opacity:0} }
+    .p-foot { padding:11px 14px; }
+    .act-bar { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+    .act-chip { background:var(--elev); border:1px solid var(--bdr); color:var(--txt); padding:6px 11px; border-radius:12px; font-size:13px; font-weight:700; display:flex; align-items:center; gap:5px; }
+
+    /* FULL-SCREEN VERTICAL REELS (N-CLIPS) */
+    .reels-snap {
+      position: fixed; inset: 0; background: #000; z-index: 25;
+      overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none;
+    }
+    .reels-snap::-webkit-scrollbar { display: none; }
+    .reel-slide {
+      position: relative; width: 100vw; height: 100vh; scroll-snap-align: start;
+      background: #020617; display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .reel-slide video, .reel-slide img { width: 100%; height: 100%; object-fit: cover; }
+    .reel-top-bar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 35;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; background: linear-gradient(to bottom, rgba(0,0,0,0.65), transparent); pointer-events: none;
+    }
+    .reel-top-bar button { pointer-events: auto; }
+    .reel-right-actions {
+      position: absolute; right: 14px; bottom: 115px; z-index: 20;
+      display: flex; flex-direction: column; align-items: center; gap: 18px;
+    }
+    .reel-act-btn {
+      background: rgba(15,23,42,0.55); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.18); color: #fff;
+      width: 46px; height: 46px; border-radius: 50%; font-size: 20px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .reel-act-lbl { font-size: 11.5px; font-weight: 700; text-shadow: 0 1px 4px #000; margin-top: 3px; text-align: center; }
+    .reel-bottom-info {
+      position: absolute; left: 14px; right: 74px; bottom: 88px; z-index: 20;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+    }
+    .reel-song-pill {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
+      background: rgba(15,23,42,0.75); border: 1px solid rgba(56,189,248,0.4);
+      padding: 5px 12px; border-radius: 16px; font-size: 12px; font-weight: 700; color: #38bdf8;
+    }
+
+    /* Profile & Grid */
+    .hero { margin:12px; padding:16px; background:var(--card); border:1px solid var(--bdr); border-radius:22px; }
+    .stats { display:flex; flex:1; justify-content:space-around; text-align:center; background:var(--elev); padding:10px 4px; border-radius:16px; }
+    .st-num { font-size:17px; font-weight:800; color:#38bdf8; }
+    .st-lbl { font-size:11px; color:var(--mut); }
+    .p-btn { flex:1; background:var(--elev); color:#fff; border:1px solid var(--bdr); border-radius:12px; padding:9px; font-size:13px; font-weight:700; }
+    .p-btn.pri { background:var(--grad); border:none; }
+    .tabs { display:flex; gap:6px; padding:4px 12px 10px; }
+    .tab { flex:1; padding:9px 4px; text-align:center; font-size:12.5px; font-weight:700; background:var(--card); color:var(--mut); border-radius:12px; border:1px solid var(--bdr); cursor:pointer; }
+    .tab.active { background:var(--grad); color:#fff; border:none; }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:0 12px; }
+    .cell { aspect-ratio:1/1; background:var(--card); border-radius:14px; position:relative; overflow:hidden; cursor:pointer; border:1px solid var(--bdr); }
+    .cell img, .cell video { width:100%; height:100%; object-fit:cover; }
+    .badge { position:absolute; bottom:6px; left:6px; background:rgba(0,0,0,0.68); padding:2px 6px; border-radius:6px; font-size:10px; font-weight:700; }
+
+    /* Floating Navigation */
+    .f-nav { position:fixed; bottom:12px; left:16px; right:16px; height:58px; background:rgba(15,23,42,0.95); backdrop-filter:blur(14px); border:1px solid rgba(56,189,248,0.28); border-radius:28px; display:flex; align-items:center; justify-content:space-around; z-index:40; box-shadow:0 10px 25px rgba(0,0,0,0.65); }
+    .n-btn { background:none; border:none; color:var(--mut); font-size:21px; padding:8px; }
+    .n-btn.active { color:#38bdf8; transform:scale(1.12); }
+    .n-plus { background:var(--grad); color:#fff; border:none; width:44px; height:44px; border-radius:16px; font-size:22px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+
+    /* Modals */
+    .modal { position:fixed; inset:0; background:var(--bg); z-index:80; display:flex; flex-direction:column; overflow-y:auto; }
+    .m-top { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid var(--bdr); position:sticky; top:0; background:var(--bg); z-index:15; }
+    .inp { width:100%; background:var(--elev); border:1px solid var(--bdr); color:#fff; padding:11px 13px; border-radius:12px; font-size:14px; outline:none; }
+    .chip { background:var(--elev); border:1px solid var(--bdr); color:#fff; padding:7px 13px; border-radius:12px; font-size:12px; white-space:nowrap; }
+    .chip.active { background:var(--grad); border:none; font-weight:700; }
+    .s-row { display:flex; align-items:center; justify-content:space-between; padding:12px; background:var(--card); border:1px solid var(--bdr); border-radius:14px; margin-bottom:8px; }
+    .bub { max-width:78%; padding:10px 14px; border-radius:16px; font-size:13.5px; margin-bottom:8px; }
+    .b-me { background:var(--grad); color:#fff; align-self:flex-end; border-bottom-right-radius:4px; }
+    .b-th { background:var(--elev); color:#fff; align-self:flex-start; border-bottom-left-radius:4px; }
+  </style>
+</head>
+<body>
+  <input type="file" id="galInp" accept="image/*,video/*" class="hidden" />
+  <input type="file" id="stInp" accept="image/*,video/*" class="hidden" />
+  <input type="file" id="dpInp" accept="image/*" class="hidden" />
+  <input type="file" id="audInp" accept="video/*,audio/*" class="hidden" />
+
+  <!-- 1. HOME FEED -->
+  <div id="pg-home">
+    <div class="top-bar">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg width="28" height="28" viewBox="0 0 120 120"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#06b6d4"/><stop offset="55%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs><rect width="120" height="120" rx="34" fill="url(#lg)"/><path d="M36 86V34h13l23 33V34h12v52H72L48 52v34H36z" fill="#fff"/><circle cx="88" cy="28" r="8" fill="#facc15"/></svg>
+        <span style="background:linear-gradient(90deg,#38bdf8,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:21px;">N-gram</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="pill" onclick="openCam()">🎥</button>
+        <button class="pill" onclick="openAct()">❤️<span id="nDot" class="dot"></span></button>
+        <button class="pill" onclick="openInbox()">💬</button>
+        <button class="pill" onclick="openOwner()">👑</button>
+      </div>
+    </div>
+    <div class="stories" id="stRow"></div>
+    <div id="feedBox"></div>
+  </div>
+
+  <!-- 2. FULL-SCREEN VERTICAL REELS (N-CLIPS) -->
+  <div id="pg-reels" class="hidden">
+    <div class="reel-top-bar">
+      <span style="font-size:20px;font-weight:900;color:#fff;text-shadow:0 2px 8px #000;">🎬 N-Clips</span>
+      <button class="pill" onclick="openCam()" style="background:rgba(15,23,42,0.75);">🎥</button>
+    </div>
+    <div class="reels-snap" id="reelsBox"></div>
+  </div>
+
+  <!-- 3. SEARCH -->
+  <div id="pg-search" class="hidden">
+    <div style="padding:12px 14px;border-bottom:1px solid var(--bdr);"><input id="srchInp" class="inp" placeholder="🔍 કોઈપણ ID, યુઝર કે હેશટેગ શોધો..." oninput="renderSrch()" /></div>
+    <div id="srchUsers" style="padding:10px 14px;"></div>
+    <div class="grid" id="expGrid"></div>
+  </div>
+
+  <!-- 4. MY PROFILE -->
+  <div id="pg-profile" class="hidden">
+    <div class="top-bar">
+      <div style="display:flex;align-items:center;gap:10px;"><button class="pill" onclick="openPlus()">➕</button><span style="font-size:17px;font-weight:800;" id="myU">ngram_official</span></div>
+      <div style="display:flex;gap:8px;"><button class="pill" onclick="openInbox()">💬</button><button class="pill" onclick="el('drawer').classList.remove('hidden')">☰</button></div>
+    </div>
+    <div class="hero">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="sq-ring" id="myRing" style="width:80px;height:80px;cursor:pointer;" onclick="myDpTap()"><img id="myDp" src="" /><div class="s-plus" onclick="event.stopPropagation();pickSt()">+</div></div>
+        <div class="stats">
+          <div><div class="st-num" id="cntP">0</div><div class="st-lbl">Posts</div></div>
+          <div style="cursor:pointer" onclick="openFList('followers')"><div class="st-num" id="cntF1">0</div><div class="st-lbl">Followers</div></div>
+          <div style="cursor:pointer" onclick="openFList('following')"><div class="st-num" id="cntF2">0</div><div class="st-lbl">Following</div></div>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:13.5px;"><b id="myN">N-gram Official</b><div id="myB" style="color:var(--mut);margin-top:3px;"></div></div>
+      <div style="display:flex;gap:8px;margin-top:12px;"><button class="p-btn" onclick="openEdit()">✏️ Edit Profile</button><button class="p-btn" onclick="alert('ID Link Copied: '+location.href)">🔗 Share ID</button></div>
+    </div>
+    <div class="tabs">
+      <div class="tab active" onclick="setTab('grid',this)">⊞ Posts</div>
+      <div class="tab" onclick="setTab('reels',this)">🎬 Clips</div>
+      <div class="tab" onclick="setTab('repost',this)">🔁 Repost</div>
+      <div class="tab" onclick="setTab('saved',this)">🔖 Saved</div>
+    </div>
+    <div class="grid" id="myGrid"></div>
+  </div>
+
+  <!-- OTHER USER PROFILE -->
+  <div id="othModal" class="modal hidden">
+    <div class="m-top"><button class="pill" onclick="el('othModal').classList.add('hidden')">←</button><b id="othU">user</b><span style="width:36px"></span></div>
+    <div class="hero">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="sq-ring" id="othRing" style="width:78px;height:78px;cursor:pointer;"><img id="othDp" src="" /></div>
+        <div class="stats">
+          <div><div class="st-num" id="othP">0</div><div class="st-lbl">Posts</div></div>
+          <div><div class="st-num" id="othF1">0</div><div class="st-lbl">Followers</div></div>
+          <div><div class="st-num" id="othF2">0</div><div class="st-lbl">Following</div></div>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:13.5px;"><b id="othN"></b><div id="othB" style="color:var(--mut);margin-top:2px;"></div></div>
+      <div style="display:flex;gap:8px;margin-top:12px;"><button class="p-btn pri" id="othFBtn" onclick="togFollow()">Follow</button><button class="p-btn" onclick="openChat(curOth.username)">💬 Message</button></div>
+    </div>
+    <div class="grid" id="othGrid"></div>
+  </div>
+
+  <!-- COMMENTS, INBOX, CHAT, ACTIVITY, FOLLOW LIST, SINGLE POST, STORY -->
+  <div id="cmtModal" class="modal hidden" style="z-index:88;"><div class="m-top"><button class="pill" onclick="el('cmtModal').classList.add('hidden')">←</button><b>💬 કોમેન્ટ્સ</b><span style="width:36px"></span></div><div id="cmtList" style="flex:1;padding:14px;overflow-y:auto;"></div><div style="padding:10px 14px;border-top:1px solid var(--bdr);background:var(--card);display:flex;gap:8px;"><input id="cmtInp" class="inp" placeholder="કોમેન્ટ લખો..." /><button onclick="addCmt()" style="background:var(--grad);border:none;color:#fff;padding:0 16px;border-radius:12px;font-weight:800;">Post</button></div></div>
+  <div id="inbModal" class="modal hidden" style="z-index:87;"><div class="m-top"><button class="pill" onclick="el('inbModal').classList.add('hidden')">←</button><b>💬 મેસેજ (DM)</b><span style="width:36px"></span></div><div id="inbList" style="padding:12px 14px;"></div></div>
+  <div id="chtModal" class="modal hidden" style="z-index:89;"><div class="m-top"><button class="pill" onclick="el('chtModal').classList.add('hidden')">←</button><b id="chtTitle">Chat</b><span style="width:36px"></span></div><div id="chtBox" style="flex:1;padding:14px;overflow-y:auto;display:flex;flex-direction:column;"></div><div style="padding:10px 14px;border-top:1px solid var(--bdr);background:var(--card);display:flex;gap:8px;"><input id="dmInp" class="inp" placeholder="મેસેજ લખો..." /><button onclick="sendDM()" style="background:var(--grad);border:none;color:#fff;padding:0 16px;border-radius:12px;font-weight:800;">Send</button></div></div>
+  <div id="actModal" class="modal hidden" style="z-index:86;"><div class="m-top"><button class="pill" onclick="el('actModal').classList.add('hidden')">←</button><b>❤️ નોટિફિકેશન</b><span style="width:36px"></span></div><div id="actList" style="padding:14px;"></div></div>
+  <div id="flwModal" class="modal hidden" style="z-index:86;"><div class="m-top"><button class="pill" onclick="el('flwModal').classList.add('hidden')">←</button><b id="flwTitle">Following</b><span style="width:36px"></span></div><div id="flwList" style="padding:14px;"></div></div>
+  <div id="sngModal" class="modal hidden" style="z-index:85;"><div class="m-top"><button class="pill" onclick="stopAud();el('sngModal').classList.add('hidden')">←</button><b>Post</b><span style="width:36px"></span></div><div id="sngBox"></div></div>
+  <div id="stvModal" class="modal hidden" style="z-index:93;" onclick="closeSt()"><div style="position:relative;flex:1;background:#000;display:flex;flex-direction:column;justify-content:space-between;"><div style="position:relative;z-index:10;padding:14px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(to bottom,rgba(0,0,0,0.75),transparent);"><div style="display:flex;align-items:center;gap:10px;"><img id="stvDp" src="" style="width:36px;height:36px;border-radius:12px;object-fit:cover;" /><div><b id="stvU"></b><div id="stvT" style="font-size:11px;color:#cbd5e1;"></div></div></div><button class="pill" onclick="closeSt()">✕</button></div><div id="stvMedia" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;"></div></div></div>
+
+  <!-- PLUS MENU -->
+  <div id="plusModal" class="hidden" onclick="if(event.target===this)this.classList.add('hidden')" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:92;display:flex;align-items:flex-end;">
+    <div style="width:100%;background:var(--card);border-top-left-radius:24px;border-top-right-radius:24px;padding:16px 18px 30px;border-top:1px solid var(--bdr);">
+      <div onclick="el('plusModal').classList.add('hidden');openCam();" style="padding:14px 8px;border-bottom:1px solid var(--bdr);font-weight:800;color:#38bdf8;cursor:pointer;">🎥 કેમેરા - મનપસંદ સોંગ સાથે વીડિયો / રીલ બનાવો</div>
+      <div onclick="el('plusModal').classList.add('hidden');openGal();" style="padding:14px 8px;border-bottom:1px solid var(--bdr);font-weight:700;cursor:pointer;">🖼️ પોસ્ટ / રીલ મેલવી - ગેલેરીમાંથી</div>
+      <div onclick="el('plusModal').classList.add('hidden');pickSt();" style="padding:14px 8px;border-bottom:1px solid var(--bdr);font-weight:700;color:#a855f7;cursor:pointer;">📖 સ્ટેટસ / સ્ટોરી મૂકવી</div>
+      <div onclick="el('plusModal').classList.add('hidden');goLive();" style="padding:14px 8px;font-weight:800;color:#f43f5e;cursor:pointer;">🔴 લાઈવ થવું (Go Live - અલગ)</div>
+    </div>
+  </div>
+
+  <!-- CAMERA STUDIO -->
+  <div id="camModal" class="modal hidden" style="z-index:94;">
+    <div style="position:relative;flex:1;background:#000;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;">
+      <video id="camVid" autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"></video>
+      <div style="position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:linear-gradient(to bottom,rgba(0,0,0,0.75),transparent);">
+        <button class="pill" onclick="closeCam()">✕</button>
+        <button onclick="openSongs('cam')" style="background:rgba(15,23,42,0.88);border:1px solid rgba(56,189,248,0.5);color:#38bdf8;padding:8px 14px;border-radius:16px;font-size:12.5px;font-weight:800;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🎵 <span id="camSongLbl">મનપસંદ સોંગ પસંદ કરો</span></button>
+        <button class="pill" onclick="flipCam()">🔄</button>
+      </div>
+      <div id="recBadge" class="hidden" style="position:relative;z-index:10;align-self:center;background:#ef4444;color:#fff;padding:5px 14px;border-radius:16px;font-size:13px;font-weight:800;">🔴 REC 00:00</div>
+      <div style="position:relative;z-index:10;padding:18px 16px 32px;background:linear-gradient(to top,rgba(0,0,0,0.88),transparent);display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <div style="font-size:12px;color:#e2e8f0;">સોંગ પસંદ કરીને 🔴 REC દબાવો</div>
+        <div style="display:flex;align-items:center;gap:28px;">
+          <button onclick="snapPhoto()" style="width:54px;height:54px;border-radius:50%;background:#fff;border:4px solid #94a3b8;font-size:20px;">📸</button>
+          <button id="recBtn" onclick="togRec()" style="width:72px;height:72px;border-radius:50%;background:#ef4444;border:5px solid #fff;color:#fff;font-size:13px;font-weight:900;">REC</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDITOR -->
+  <div id="edModal" class="modal hidden" style="z-index:95;">
+    <div class="m-top" style="border:none;">
+      <button class="pill" onclick="closeEd()">✕</button>
+      <div onclick="openSongs('ed')" style="background:var(--elev);border:1px solid rgba(56,189,248,0.35);padding:7px 14px;border-radius:16px;cursor:pointer;max-width:68%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><b id="edSongLbl" style="font-size:13px;color:#38bdf8;">🎵 સોંગ પસંદ કરો</b></div>
+      <span style="width:36px"></span>
+    </div>
+    <div class="p-media" id="edBox" style="flex:1;max-height:50vh;margin:0 12px;border-radius:18px;"></div>
+    <div style="display:flex;gap:8px;padding:10px 14px;overflow-x:auto;">
+      <button class="chip active" onclick="setFlt('none',this)">ઓરિજિનલ</button>
+      <button class="chip" onclick="setFlt('contrast(1.25) saturate(1.3)',this)">વાઇબ્રન્ટ</button>
+      <button class="chip" onclick="setFlt('grayscale(1)',this)">B&W</button>
+      <button class="chip" onclick="setFlt('sepia(0.55)',this)">વિન્ટેજ</button>
+    </div>
+    <div style="padding:0 14px 10px;display:flex;flex-direction:column;gap:8px;">
+      <input id="ovInp" class="inp" placeholder="ફોટો/વીડિયો પર ટેક્સ્ટ..." oninput="el('prevOv').innerText=this.value" />
+      <input id="capInp" class="inp" placeholder="કેપ્શન અને હેશટેગ..." />
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-top:1px solid var(--bdr);background:var(--card);margin-top:auto;">
+      <div style="display:flex;gap:8px;"><button onclick="openSongs('ed')" class="chip" style="color:#38bdf8;font-weight:700;">🎵 Song List</button><button onclick="addStkr()" class="chip">😊 Sticker</button></div>
+      <button onclick="pubPost()" style="background:var(--grad);color:#fff;border:none;border-radius:14px;padding:11px 22px;font-weight:800;">Post કરો →</button>
+    </div>
+  </div>
+
+  <!-- SONG LIST -->
+  <div id="sngListModal" class="modal hidden" style="z-index:98;">
+    <div class="m-top"><button class="pill" onclick="stopAud();el('sngListModal').classList.add('hidden')">←</button><b>🎵 મનપસંદ સોંગ લિસ્ટ</b><span style="width:36px"></span></div>
+    <div style="padding:14px;">
+      <button onclick="pickAud()" style="width:100%;background:var(--grad);color:#fff;border:none;padding:13px;border-radius:14px;font-weight:800;margin-bottom:12px;">🎬 ગેલેરીના વીડિયો/ઓડિયોમાંથી સોંગ ઉમેરો</button>
+      <input id="sngSrch" class="inp" placeholder="🔍 સોંગ શોધો..." oninput="renderSongs()" style="margin-bottom:10px;" />
+      <div style="display:flex;gap:8px;margin-bottom:12px;"><button class="chip active" id="tAllS" onclick="sMode='all';renderSongs()">બધા સોંગ્સ</button><button class="chip" id="tFavS" onclick="sMode='fav';renderSongs()">❤️ મનપસંદ</button></div>
+      <div id="sngContainer"></div>
+    </div>
+  </div>
+
+  <!-- GO LIVE -->
+  <div id="liveModal" class="modal hidden" style="z-index:96;">
+    <div style="position:relative;flex:1;background:#000;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;">
+      <video id="liveVid" autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"></video>
+      <div style="position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:linear-gradient(to bottom,rgba(0,0,0,0.7),transparent);">
+        <span style="background:#f43f5e;color:#fff;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:800;">🔴 LIVE • 👁 1</span>
+        <div style="display:flex;gap:10px;"><button onclick="lFac=lFac==='user'?'environment':'user';goLive()" class="pill">🔄</button><button onclick="endLive()" style="background:#f43f5e;border:none;color:#fff;padding:7px 14px;border-radius:12px;font-weight:700;">End</button></div>
+      </div>
+      <div style="position:relative;z-index:10;padding:12px 14px;background:linear-gradient(to top,rgba(0,0,0,0.85),transparent);">
+        <div id="lChat" style="max-height:110px;overflow-y:auto;font-size:13px;margin-bottom:8px;"><div style="color:#38bdf8;">🔴 તમે લાઈવ છો!</div></div>
+        <div style="display:flex;gap:8px;"><input id="lInp" class="inp" placeholder="લાઈવ કોમેન્ટ..." /><button onclick="if(el('lInp').value.trim()){el('lChat').insertAdjacentHTML('beforeend',`<div><b>${prof.username}:</b> ${el('lInp').value}</div>`);el('lInp').value='';}" style="background:#06b6d4;border:none;color:#fff;padding:9px 14px;border-radius:12px;font-weight:700;">Send</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT PROFILE, DRAWER & OWNER -->
+  <div id="editModal" class="modal hidden" style="z-index:91;"><div class="m-top"><button class="pill" onclick="el('editModal').classList.add('hidden')">✕</button><b>Edit Profile</b><button onclick="saveProf()" style="background:none;border:none;color:#38bdf8;font-weight:800;">Save</button></div><div style="padding:20px 16px;display:flex;flex-direction:column;gap:14px;"><div style="text-align:center;"><img id="edDp" src="" style="width:84px;height:84px;border-radius:22px;object-fit:cover;margin-bottom:8px;" /><br/><button onclick="el('dpInp').click()" style="background:none;border:none;color:#38bdf8;font-weight:700;">Change Photo</button></div><input id="edU" class="inp" placeholder="Username" /><input id="edN" class="inp" placeholder="Name" /><input id="edB" class="inp" placeholder="Bio" /></div></div>
+  <div id="drawer" class="hidden" onclick="if(event.target===this)this.classList.add('hidden')" style="position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:90;display:flex;align-items:flex-end;"><div style="width:100%;background:var(--card);border-top-left-radius:22px;border-top-right-radius:22px;padding:16px 16px 30px;"><div onclick="el('drawer').classList.add('hidden');openOwner()" style="padding:14px 8px;border-bottom:1px solid var(--bdr);font-weight:700;color:#f59e0b;cursor:pointer;">👑 માલિક પેનલ (Admin)</div><div onclick="el('drawer').classList.add('hidden');openCam()" style="padding:14px 8px;border-bottom:1px solid var(--bdr);font-weight:700;color:#38bdf8;cursor:pointer;">🎥 કેમેરા સ્ટુડિયો</div><div onclick="el('drawer').classList.add('hidden');openEdit()" style="padding:14px 8px;font-weight:700;cursor:pointer;">✏️ પ્રોફાઇલ એડિટ</div></div></div>
+  <div id="ownModal" class="modal hidden" style="z-index:95;"><div class="m-top"><button class="pill" onclick="el('ownModal').classList.add('hidden')">←</button><b style="color:#f59e0b;">👑 માલિક પેનલ</b><span style="width:36px"></span></div><div style="padding:16px;"><div id="ownU" style="margin-bottom:16px;"></div><div id="ownP"></div></div></div>
+
+  <!-- FLOATING NAV -->
+  <div class="f-nav">
+    <button class="n-btn active" id="nv-home" onclick="go('home')">🏠</button>
+    <button class="n-btn" id="nv-reels" onclick="go('reels')">🎬</button>
+    <button class="n-plus" onclick="openPlus()">+</button>
+    <button class="n-btn" id="nv-search" onclick="go('search')">🔍</button>
+    <button class="n-btn" id="nv-profile" onclick="go('profile')"><img id="nvDp" src="" style="width:26px;height:26px;border-radius:9px;object-fit:cover;" /></button>
+  </div>
+
+  <script>
+    const el = id => document.getElementById(id);
+    const defDp = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%2306b6d4'/><stop offset='100%' stop-color='%233b82f6'/></linearGradient></defs><rect width='120' height='120' rx='32' fill='url(%23g)'/><text x='50%' y='58%' font-size='54' font-weight='bold' fill='white' text-anchor='middle' font-family='sans-serif'>N</text></svg>";
+    const demoReelBg1 = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='700'><defs><linearGradient id='r1' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%230ea5e9'/><stop offset='100%' stop-color='%236366f1'/></linearGradient></defs><rect width='400' height='700' fill='url(%23r1)'/><text x='50%' y='45%' font-size='64' text-anchor='middle'>🎶</text><text x='50%' y='54%' font-size='26' font-weight='bold' fill='white' text-anchor='middle' font-family='sans-serif'>Desi Timli N-Clip</text></svg>";
+    const demoReelBg2 = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='700'><defs><linearGradient id='r2' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%23ec4899'/><stop offset='100%' stop-color='%238b5cf6'/></linearGradient></defs><rect width='400' height='700' fill='url(%23r2)'/><text x='50%' y='45%' font-size='64' text-anchor='middle'>💃</text><text x='50%' y='54%' font-size='26' font-weight='bold' fill='white' text-anchor='middle' font-family='sans-serif'>Navratri Garba Vibe</text></svg>";
+
+    let prof = JSON.parse(localStorage.getItem('ng6_p')) || { username:'ngram_official', name:'N-gram Official', bio:'✨ N-gram પર આપનું સ્વાગત છે', dp:defDp };
+    let users = JSON.parse(localStorage.getItem('ng6_u')) || [
+      { username:'timli_king', name:'Timli King Gujarat', bio:'🎶 ગુજરાતી ટિમલી અને ગરબા', dp:defDp, followers:124, following:45, isFollowing:false, suspended:false, story:{type:'image',src:defDp,time:'2 કલાક પહેલા'} },
+      { username:'garba_queen', name:'Garba Queen', bio:'💃 નવરાત્રી સ્પેશિયલ', dp:defDp, followers:89, following:32, isFollowing:false, suspended:false, story:null },
+      { username:'gujju_vibes', name:'Gujju Vibes', bio:'🔥 અમદાવાદ | સુરત', dp:defDp, followers:210, following:60, isFollowing:false, suspended:false, story:null }
+    ];
+    let mySt = JSON.parse(localStorage.getItem('ng6_st')) || [];
+    let songs = JSON.parse(localStorage.getItem('ng6_s')) || [
+      { id:'s1', title:'🔥 Desi Timli Beat', artist:'Gujarati Folk', type:'synth', notes:[261.6,329.6,392,523.2,392,329.6], fav:true },
+      { id:'s2', title:'💃 Navratri Garba Vibe', artist:'Traditional', type:'synth', notes:[293.6,349.2,440,587.3,440,349.2], fav:true },
+      { id:'s3', title:'🌙 Midnight Lo-Fi', artist:'N-gram Studio', type:'synth', notes:[220,261.6,329.6,392,329.6,261.6], fav:false }
+    ];
+    let posts = JSON.parse(localStorage.getItem('ng6_po')) || [
+      { id:101, username:'timli_king', dp:defDp, type:'image', isClip:true, src:demoReelBg1, filter:'none', overlay:'🔥 ઉપર-નીચે સ્વાઇપ કરો!', caption:'N-gram ફુલ-સ્ક્રીન રીલ્સ શરૂ! #NClips #Timli', likes:42, liked:false, reposted:false, saved:false, comments:[{user:'garba_queen',text:'વાહ જોરદાર રીલ! 🔥'}], pinned:false, viral:true, time:'1 કલાક પહેલા', audioObj:{ id:'s1', title:'🔥 Desi Timli Beat', type:'synth', notes:[261.6,329.6,392,523.2,392,329.6] } },
+      { id:102, username:'garba_queen', dp:defDp, type:'image', isClip:true, src:demoReelBg2, filter:'none', overlay:'💃 ગરબા સ્પેશિયલ ક્લિપ', caption:'ગુજરાતી ગરબા વાઇબ્સ ✨ #Garba #Gujarat', likes:38, liked:false, reposted:false, saved:false, comments:[], pinned:false, viral:false, time:'2 કલાક પહેલા', audioObj:{ id:'s2', title:'💃 Navratri Garba Vibe', type:'synth', notes:[293.6,349.2,440,587.3,440,349.2] } }
+    ];
+    let chats = JSON.parse(localStorage.getItem('ng6_ch')) || { timli_king:[{from:'them',text:'હેલો ભાઈ! N-gram પર સ્વાગત છે 🙌'}] };
+    let acts = JSON.parse(localStorage.getItem('ng6_ac')) || [{text:'🎉 N-gram એકાઉન્ટ તૈયાર છે!',time:'હમણાં જ'}];
+    let pTab='grid', curOth=null, cmtPid=null, chtU=null, sMode='all', audP=null, synInt=null, sTgt='ed', playPid=null;
+
+    function save(){ try{ localStorage.setItem('ng6_p',JSON.stringify(prof)); localStorage.setItem('ng6_u',JSON.stringify(users)); localStorage.setItem('ng6_st',JSON.stringify(mySt)); localStorage.setItem('ng6_s',JSON.stringify(songs)); localStorage.setItem('ng6_po',JSON.stringify(posts)); localStorage.setItem('ng6_ch',JSON.stringify(chats)); localStorage.setItem('ng6_ac',JSON.stringify(acts)); }catch(e){ alert('ફાઇલ બહુ મોટી હોવાથી સેવ નથી થઈ, નાનો વીડિયો/ફોટો પસંદ કરો.'); } }
+    function addAct(t){ acts.unshift({text:t,time:'હમણાં જ'}); el('nDot').classList.remove('hidden'); save(); }
+    function stopAud(){ if(audP){try{audP.pause()}catch(e){} audP=null;} if(synInt){clearInterval(synInt);synInt=null;} }
+    function playSng(s){ stopAud(); if(!s)return; if(s.type==='file'&&s.src){audP=new Audio(s.src);audP.loop=true;audP.play();} else if(s.notes){const c=new(window.AudioContext||window.webkitAudioContext)();let i=0;synInt=setInterval(()=>{const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=s.notes[i%s.notes.length];g.gain.setValueAtTime(0.15,c.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+0.28);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+0.3);i++;},320);} }
+
+    function go(p){ stopAud(); ['home','reels','search','profile'].forEach(x=>{el('pg-'+x).classList.toggle('hidden',x!==p);el('nv-'+x).classList.toggle('active',x===p);}); if(p==='profile')renProf(); if(p==='search')renderSrch(); if(p==='reels')renReels(); if(p==='home'){renSt();renFeed();} }
+    function renSt(){ let h=`<div class="s-card" onclick="myDpTap()"><div class="sq-ring ${mySt.length?'on':''}"><img src="${prof.dp}"/><div class="s-plus" onclick="event.stopPropagation();pickSt()">+</div></div><div class="s-lbl">તમારી સ્ટોરી</div></div>`; users.filter(u=>!u.suspended&&u.story).forEach(u=>{h+=`<div class="s-card" onclick="viewSt('${u.username}')"><div class="sq-ring on"><img src="${u.dp}"/></div><div class="s-lbl">${u.username}</div></div>`;}); el('stRow').innerHTML=h; }
+    function pickSt(){ el('stInp').value=''; el('stInp').click(); }
+    el('stInp').onchange=e=>{const f=e.target.files[0];if(!f)return;const t=f.type.startsWith('video')?'video':'image',r=new FileReader();r.onload=v=>{mySt=[{type:t,src:v.target.result,time:'હમણાં જ'}];addAct('📖 નવું સ્ટેટસ મૂક્યું');renSt();renProf();};r.readAsDataURL(f);};
+    function myDpTap(){ if(mySt.length)openSt(prof.name,prof.dp,mySt[0].time,mySt[0].type,mySt[0].src); else pickSt(); }
+    function viewSt(u){ const x=users.find(a=>a.username===u); if(x&&x.story)openSt(x.name,x.dp,x.story.time,x.story.type,x.story.src); }
+    function openSt(u,d,t,tp,s){ el('stvU').innerText=u;el('stvDp').src=d;el('stvT').innerText=t;el('stvMedia').innerHTML=tp==='video'?`<video src="${s}" autoplay playsinline style="width:100%;height:100%;object-fit:contain;"></video>`:`<img src="${s}" style="width:100%;height:100%;object-fit:contain;"/>`;el('stvModal').classList.remove('hidden'); }
+    function closeSt(){ el('stvMedia').innerHTML=''; el('stvModal').classList.add('hidden'); }
+
+    function cardHTML(p){
+      if(!p.comments)p.comments=[];
+      const hs=!!p.audioObj, m=p.type==='video'?`<video src="${p.src}" controls playsinline ${hs?'muted':''} style="filter:${p.filter};"></video>`:`<img src="${p.src}" style="filter:${p.filter};"/>`;
+      const ab=hs?`<div onclick="event.stopPropagation();togPSng(${p.id},this)" style="position:absolute;top:12px;left:12px;background:rgba(15,23,42,0.88);border:1px solid rgba(56,189,248,0.45);padding:6px 12px;border-radius:14px;font-size:11.5px;font-weight:700;color:#38bdf8;cursor:pointer;z-index:10;">🎵 ${p.audioObj.title}</div>`:'';
+      const lc=p.comments.length?`<div style="margin-top:4px;font-size:12.5px;color:var(--mut);cursor:pointer;" onclick="openCmt(${p.id})">💬 <b>${p.comments[p.comments.length-1].user}:</b> ${p.comments[p.comments.length-1].text}</div>`:'';
+      return `<div class="post"><div class="p-head"><div class="p-user" onclick="openOth('${p.username}')"><img src="${p.username===prof.username?prof.dp:p.dp}"/><div><b>${p.username} <span style="color:#f59e0b;font-size:11px;">${(p.pinned?'📌 ':'')+(p.viral?'🔥':'')}</span></b><div style="font-size:11px;color:var(--mut);">${p.time}</div></div></div>${p.username===prof.username?`<button class="pill" style="color:#f43f5e;width:32px;height:32px;" onclick="delPost(${p.id})">🗑️</button>`:''}</div><div class="p-media" ondblclick="dblTap(${p.id},this)">${m}${ab}<div class="p-ov">${p.overlay||''}</div></div><div class="p-foot"><div class="act-bar"><div style="display:flex;gap:8px;"><button class="act-chip" onclick="togLike(${p.id})">${p.liked?'❤️':'🤍'} ${p.likes}</button><button class="act-chip" onclick="openCmt(${p.id})">💬 ${p.comments.length}</button><button class="act-chip" onclick="togRep(${p.id})">${p.reposted?'🔁✅':'🔁'}</button></div><button class="act-chip" onclick="togSav(${p.id})">${p.saved?'🔖 Saved':'🔖'}</button></div><div style="font-size:13.5px;"><b style="color:#38bdf8;cursor:pointer;" onclick="openOth('${p.username}')">${p.username}</b> ${p.caption}</div>${lc}</div></div>`;
+    }
+
+    function renReels(){
+      const clips = posts.filter(p => p.type === 'video' || p.isClip);
+      el('reelsBox').innerHTML = clips.map(p => {
+        if(!p.comments) p.comments = [];
+        const media = p.type === 'video'
+          ? `<video src="${p.src}" autoplay loop playsinline ${p.audioObj?'muted':''} onclick="this.paused?this.play():this.pause()" style="filter:${p.filter};"></video>`
+          : `<img src="${p.src}" style="filter:${p.filter};" />`;
+        const songBtn = p.audioObj
+          ? `<div class="reel-song-pill" onclick="event.stopPropagation();togPSng(${p.id},this)">🎵 ${p.audioObj.title} (Tap to Play)</div>`
+          : `<div class="reel-song-pill">🎵 Original Audio • ${p.username}</div>`;
+        return `
+          <div class="reel-slide" ondblclick="dblTap(${p.id},this)">
+            ${media}
+            <div class="p-ov" style="bottom:48%;font-size:22px;">${p.overlay||''}</div>
+            <div class="reel-right-actions">
+              <div><button class="reel-act-btn" onclick="togLike(${p.id})">${p.liked?'❤️':'🤍'}</button><div class="reel-act-lbl">${p.likes}</div></div>
+              <div><button class="reel-act-btn" onclick="openCmt(${p.id})">💬</button><div class="reel-act-lbl">${p.comments.length}</div></div>
+              <div><button class="reel-act-btn" onclick="togRep(${p.id})">${p.reposted?'🔁':'🔄'}</button><div class="reel-act-lbl">Share</div></div>
+              <div><button class="reel-act-btn" onclick="togSav(${p.id})">${p.saved?'🔖':'📑'}</button><div class="reel-act-lbl">Save</div></div>
+            </div>
+            <div class="reel-bottom-info">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;cursor:pointer;" onclick="openOth('${p.username}')">
+                <img src="${p.username===prof.username?prof.dp:p.dp}" style="width:36px;height:36px;border-radius:12px;border:1.5px solid #fff;object-fit:cover;" />
+                <b style="font-size:15px;">@${p.username}</b>
+              </div>
+              <div style="font-size:13.5px;line-height:1.35;">${p.caption}</div>
+              ${songBtn}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function dblTap(id,c){ const h=document.createElement('div');h.className='heart-pop';h.innerText='❤️';c.appendChild(h);setTimeout(()=>h.remove(),700);const p=posts.find(x=>x.id===id);if(p&&!p.liked)togLike(id); }
+    function togPSng(id,e){ const p=posts.find(x=>x.id===id);if(!p||!p.audioObj)return;if(playPid===id){stopAud();playPid=null;e.innerText='🔇 '+p.audioObj.title;}else{playSng(p.audioObj);playPid=id;e.innerText='🔊 '+p.audioObj.title;} }
+    function renFeed(){ el('feedBox').innerHTML=[...posts].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)).map(cardHTML).join(''); }
+    function togLike(id){ const p=posts.find(x=>x.id===id);if(p){p.liked=!p.liked;p.likes+=p.liked?1:-1;if(p.liked)addAct(`❤️ ${p.username} ની પોસ્ટ લાઈક કરી`);else save();renFeed();if(!el('pg-reels').classList.contains('hidden'))renReels();} }
+    function togRep(id){ const p=posts.find(x=>x.id===id);if(p){p.reposted=!p.reposted;save();renFeed();renProf();if(!el('pg-reels').classList.contains('hidden'))renReels();} }
+    function togSav(id){ const p=posts.find(x=>x.id===id);if(p){p.saved=!p.saved;save();renFeed();renProf();if(!el('pg-reels').classList.contains('hidden'))renReels();} }
+    function delPost(id){ if(confirm('પોસ્ટ ડિલીટ કરવી છે?')){posts=posts.filter(x=>x.id!==id);save();renFeed();renProf();} }
+
+    function openCmt(id){ cmtPid=id;renCmt();el('cmtModal').classList.remove('hidden'); }
+    function renCmt(){ const p=posts.find(x=>x.id===cmtPid);el('cmtList').innerHTML=p&&p.comments.length?p.comments.map(c=>`<div style="padding:10px;background:var(--card);border-radius:12px;margin-bottom:8px;"><b style="color:#38bdf8;">${c.user}:</b> ${c.text}</div>`).join(''):'<div style="text-align:center;color:var(--mut);padding:30px;">કોઈ કોમેન્ટ નથી</div>'; }
+    function addCmt(){ const t=el('cmtInp').value.trim();if(!t)return;const p=posts.find(x=>x.id===cmtPid);if(p){p.comments.push({user:prof.username,text:t});addAct(`💬 કોમેન્ટ કરી: "${t}"`);el('cmtInp').value='';renCmt();renFeed();if(!el('pg-reels').classList.contains('hidden'))renReels();} }
+
+    function openInbox(){ el('inbList').innerHTML=users.filter(u=>!u.suspended).map(u=>{const m=chats[u.username]||[];return`<div onclick="openChat('${u.username}')" style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--card);border-radius:16px;margin-bottom:8px;cursor:pointer;"><img src="${u.dp}" style="width:46px;height:46px;border-radius:14px;"/><div style="flex:1;"><b>${u.username}</b><div style="font-size:12px;color:var(--mut);">${m.length?m[m.length-1].text:'મેસેજ કરો...'}</div></div><b style="color:#38bdf8;">Chat →</b></div>`;}).join(''); el('inbModal').classList.remove('hidden'); }
+    function openChat(u){ chtU=u;el('chtTitle').innerText=u;renCht();el('chtModal').classList.remove('hidden'); }
+    function renCht(){ const m=chats[chtU]||[];el('chtBox').innerHTML=m.length?m.map(x=>`<div class="bub ${x.from==='me'?'b-me':'b-th'}">${x.text}</div>`).join(''):'<div style="text-align:center;color:var(--mut);margin-top:20px;">હાય કહો! 👋</div>';el('chtBox').scrollTop=el('chtBox').scrollHeight; }
+    function sendDM(){ const t=el('dmInp').value.trim();if(!t||!chtU)return;if(!chats[chtU])chats[chtU]=[];chats[chtU].push({from:'me',text:t});el('dmInp').value='';save();renCht(); }
+
+    function openAct(){ el('nDot').classList.add('hidden');el('actList').innerHTML=acts.map(a=>`<div style="padding:12px;background:var(--card);border-radius:14px;margin-bottom:8px;display:flex;justify-content:space-between;"><span>${a.text}</span><span style="font-size:11px;color:var(--mut);">${a.time}</span></div>`).join('');el('actModal').classList.remove('hidden'); }
+    function openFList(t){ el('flwTitle').innerText=t;const l=t==='following'?users.filter(u=>u.isFollowing):[];el('flwList').innerHTML=l.length?l.map(u=>`<div onclick="el('flwModal').classList.add('hidden');openOth('${u.username}')" style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--card);border-radius:14px;margin-bottom:8px;"><img src="${u.dp}" style="width:40px;height:40px;border-radius:12px;"/><b>${u.username}</b></div>`).join(''):'<div style="text-align:center;color:var(--mut);padding:30px;">લિસ્ટ ખાલી છે</div>';el('flwModal').classList.remove('hidden'); }
+
+    function openOth(un){
+      if(un===prof.username){go('profile');return;}
+      const u=users.find(x=>x.username===un);if(!u)return;if(u.suspended){alert('🚫 ID સસ્પેન્ડ છે');return;}
+      curOth=u;el('othU').innerText=u.username;el('othN').innerText=u.name;el('othB').innerText=u.bio;el('othDp').src=u.dp;el('othF1').innerText=u.followers;el('othF2').innerText=u.following;
+      el('othRing').classList.toggle('on',!!u.story);el('othRing').onclick=()=>{if(u.story)viewSt(u.username);};
+      const b=el('othFBtn');b.innerText=u.isFollowing?'Following ✓':'Follow';b.classList.toggle('pri',!u.isFollowing);
+      const up=posts.filter(p=>p.username===u.username);el('othP').innerText=up.length;
+      el('othGrid').innerHTML=up.length?up.map(p=>`<div class="cell" onclick="openSng(${p.id})">${p.type==='video'?`<video src="${p.src}"></video>`:`<img src="${p.src}"/>`}</div>`).join(''):'<div style="grid-column:1/-1;padding:30px;text-align:center;color:var(--mut);">કોઈ પોસ્ટ નથી</div>';
+      el('othModal').classList.remove('hidden');
+    }
+    function togFollow(){ if(!curOth)return;curOth.isFollowing=!curOth.isFollowing;curOth.followers+=curOth.isFollowing?1:-1;if(curOth.isFollowing)addAct(`➕ ${curOth.username} ને Follow કર્યા`);else save();openOth(curOth.username);renProf(); }
+    function renderSrch(){ const q=el('srchInp').value.toLowerCase().trim();el('srchUsers').innerHTML=users.filter(u=>!u.suspended&&(u.username.includes(q)||u.name.toLowerCase().includes(q))).map(u=>`<div onclick="openOth('${u.username}')" style="display:flex;align-items:center;justify-content:space-between;padding:11px;background:var(--card);border-radius:16px;margin-bottom:8px;cursor:pointer;"><div style="display:flex;align-items:center;gap:12px;"><img src="${u.dp}" style="width:44px;height:44px;border-radius:14px;"/><div><b>${u.username}</b><div style="font-size:12px;color:var(--mut);">${u.name}</div></div></div><b style="color:#38bdf8;">Open →</b></div>`).join('');el('expGrid').innerHTML=posts.filter(p=>p.caption.toLowerCase().includes(q)).map(p=>`<div class="cell" onclick="openSng(${p.id})">${p.type==='video'?`<video src="${p.src}"></video>`:`<img src="${p.src}"/>`}</div>`).join(''); }
+
+    function renProf(){
+      el('myU').innerText=prof.username;el('myN').innerText=prof.name;el('myB').innerText=prof.bio;el('myDp').src=prof.dp;el('nvDp').src=prof.dp;
+      el('myRing').classList.toggle('on',mySt.length>0);
+      const mp=posts.filter(p=>p.username===prof.username);el('cntP').innerText=mp.length;el('cntF1').innerText=0;el('cntF2').innerText=users.filter(u=>u.isFollowing).length;
+      let dp=mp;if(pTab==='reels')dp=mp.filter(p=>p.type==='video');if(pTab==='repost')dp=posts.filter(p=>p.reposted);if(pTab==='saved')dp=posts.filter(p=>p.saved);
+      el('myGrid').innerHTML=dp.length?dp.map(p=>`<div class="cell" onclick="openSng(${p.id})">${p.type==='video'?`<video src="${p.src}" style="filter:${p.filter};"></video>`:`<img src="${p.src}" style="filter:${p.filter};"/>`}<div class="badge">${p.type==='video'?'🎬':'❤️ '+p.likes}</div></div>`).join(''):'<div style="grid-column:1/-1;padding:36px;text-align:center;color:var(--mut);">કોઈ પોસ્ટ નથી</div>';
+    }
+    function setTab(t,e){ pTab=t;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));e.classList.add('active');renProf(); }
+    function openSng(id){ const p=posts.find(x=>x.id===id);if(p){el('sngBox').innerHTML=cardHTML(p);el('sngModal').classList.remove('hidden');} }
+    function openEdit(){ el('edDp').src=prof.dp;el('edU').value=prof.username;el('edN').value=prof.name;el('edB').value=prof.bio;el('editModal').classList.remove('hidden'); }
+    el('dpInp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=v=>{prof.dp=v.target.result;el('edDp').src=prof.dp;save();renProf();renSt();};r.readAsDataURL(f);};
+    function saveProf(){ const o=prof.username,n=el('edU').value.trim().replace(/\s+/g,'_')||o;prof.username=n;prof.name=el('edN').value.trim()||prof.name;prof.bio=el('edB').value.trim();posts.forEach(p=>{if(p.username===o){p.username=n;p.dp=prof.dp;}});save();el('editModal').classList.add('hidden');renProf();renSt();renFeed(); }
+
+    let cStr=null,cFac='environment',mRec=null,chunks=[],isRec=false,rSec=0,rInt=null,camSng=null,dMed=null,dTyp='image',dFlt='none',dSng=null;
+    async function openCam(){ try{if(cStr)cStr.getTracks().forEach(t=>t.stop());cStr=await navigator.mediaDevices.getUserMedia({video:{facingMode:cFac},audio:true});const v=el('camVid');v.srcObject=cStr;v.style.transform=cFac==='user'?'scaleX(-1)':'none';el('camSongLbl').innerText=camSng?camSng.title:'મનપસંદ સોંગ પસંદ કરો';el('camModal').classList.remove('hidden');}catch(e){alert('કેમેરા પરમિશન ચાલુ કરો!');} }
+    function flipCam(){ if(!isRec){cFac=cFac==='environment'?'user':'environment';openCam();} }
+    function closeCam(){ if(isRec&&mRec){mRec.stop();isRec=false;}if(rInt)clearInterval(rInt);stopAud();if(cStr){cStr.getTracks().forEach(t=>t.stop());cStr=null;}el('recBadge').classList.add('hidden');el('camModal').classList.add('hidden'); }
+    function snapPhoto(){ if(isRec)return;const v=el('camVid'),c=document.createElement('canvas');c.width=v.videoWidth||720;c.height=v.videoHeight||960;const x=c.getContext('2d');if(cFac==='user'){x.translate(c.width,0);x.scale(-1,1);}x.drawImage(v,0,0,c.width,c.height);dTyp='image';dFlt='none';dMed=c.toDataURL('image/jpeg',0.9);const k=camSng;closeCam();openEdBox(k); }
+    function togRec(){ const b=el('recBtn'),bg=el('recBadge');if(!isRec){chunks=[];try{mRec=new MediaRecorder(cStr);}catch(e){alert('સપોર્ટ નથી');return;}mRec.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data);};const k=camSng;mRec.onstop=()=>{const r=new FileReader();r.onload=v=>{dTyp='video';dFlt='none';dMed=v.target.result;closeCam();openEdBox(k);};r.readAsDataURL(new Blob(chunks,{type:'video/webm'}));};if(camSng)playSng(camSng);mRec.start();isRec=true;b.innerText='STOP';b.style.borderRadius='16px';rSec=0;bg.classList.remove('hidden');rInt=setInterval(()=>{rSec++;bg.innerText=`🔴 REC 00:${String(rSec).padStart(2,'0')}`;},1000);}else{isRec=false;b.innerText='REC';b.style.borderRadius='50%';clearInterval(rInt);mRec.stop();} }
+
+    function openPlus(){ el('plusModal').classList.remove('hidden'); }
+    function openGal(){ el('galInp').value=''; el('galInp').click(); }
+    el('galInp').onchange=e=>{const f=e.target.files[0];if(!f)return;dTyp=f.type.startsWith('video')?'video':'image';dFlt='none';const r=new FileReader();r.onload=v=>{dMed=v.target.result;openEdBox(null);};r.readAsDataURL(f);};
+    function openEdBox(s){ dSng=s;camSng=null;el('edBox').innerHTML=(dTyp==='video'?`<video id="prevM" src="${dMed}" controls playsinline ${s?'muted':''}></video>`:`<img id="prevM" src="${dMed}"/>`)+`<div class="p-ov" id="prevOv"></div>`;el('ovInp').value='';el('capInp').value='';if(s){el('edSongLbl').innerText='🎵 '+s.title;playSng(s);}else el('edSongLbl').innerText='🎵 સોંગ પસંદ કરો';el('edModal').classList.remove('hidden'); }
+    function setFlt(f,b){ dFlt=f;document.querySelectorAll('#edModal .chip').forEach(c=>c.classList.remove('active'));b.classList.add('active');if(el('prevM'))el('prevM').style.filter=f; }
+    function openSongs(t){ sTgt=t;renderSongs();el('sngListModal').classList.remove('hidden'); }
+    function renderSongs(){ const q=el('sngSrch').value.toLowerCase();el('tAllS').classList.toggle('active',sMode==='all');el('tFavS').classList.toggle('active',sMode==='fav');let l=songs.filter(s=>s.title.toLowerCase().includes(q));if(sMode==='fav')l=l.filter(s=>s.fav);el('sngContainer').innerHTML=l.map(s=>`<div class="s-row"><div style="max-width:56%;overflow:hidden;"><b>${s.title}</b><div style="font-size:11px;color:var(--mut);">${s.artist}</div></div><div style="display:flex;gap:6px;"><button onclick="togFav('${s.id}')" style="background:none;border:none;font-size:17px;">${s.fav?'❤️':'🤍'}</button><button onclick="playSng(songs.find(x=>x.id==='${s.id}'))" class="pill" style="width:32px;height:32px;">▶️</button><button onclick="useSng('${s.id}')" style="background:var(--grad);color:#fff;border:none;padding:6px 12px;border-radius:10px;font-weight:700;">Use</button></div></div>`).join(''); }
+    function togFav(id){ const s=songs.find(x=>x.id===id);if(s){s.fav=!s.fav;save();renderSongs();} }
+    function useSng(id){ const s=songs.find(x=>x.id===id);if(!s)return;el('sngListModal').classList.add('hidden');if(sTgt==='cam'){camSng=s;el('camSongLbl').innerText=s.title;playSng(s);}else{dSng=s;el('edSongLbl').innerText='🎵 '+s.title;if(el('prevM')&&el('prevM').tagName==='VIDEO')el('prevM').muted=true;playSng(s);} }
+    function pickAud(){ el('audInp').value=''; el('audInp').click(); }
+    el('audInp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=v=>{const ns={id:'c'+Date.now(),title:'🎬 '+f.name.replace(/\.[^/.]+$/,''),artist:'ગેલેરી સોંગ',type:'file',src:v.target.result,fav:true};songs.unshift(ns);save();useSng(ns.id);};r.readAsDataURL(f);};
+    function addStkr(){ const s=prompt('સ્ટીકર (🔥, ❤️, 🎉, 😎):','🔥');if(s){el('ovInp').value=(el('ovInp').value+' '+s).trim();el('prevOv').innerText=el('ovInp').value;} }
+    function closeEd(){ stopAud(); el('edModal').classList.add('hidden'); }
+    function pubPost(){ if(!dMed)return;stopAud();posts.unshift({id:Date.now(),username:prof.username,dp:prof.dp,type:dTyp,isClip:(dTyp==='video'),src:dMed,filter:dFlt,overlay:el('ovInp').value.trim(),caption:el('capInp').value.trim()||'✨ #Ngram',likes:1,liked:true,reposted:false,saved:false,comments:[],pinned:false,viral:false,time:'હમણાં જ',audioObj:dSng});addAct('✨ નવી પોસ્ટ શેર કરી!');el('edModal').classList.add('hidden');renFeed();renProf();go(dTyp==='video'?'reels':'profile'); }
+
+    let lStr=null,lFac='user';
+    async function goLive(){ try{if(lStr)lStr.getTracks().forEach(t=>t.stop());lStr=await navigator.mediaDevices.getUserMedia({video:{facingMode:lFac},audio:true});el('liveVid').srcObject=lStr;el('liveModal').classList.remove('hidden');}catch(e){alert('કેમેરા પરમિશન ચાલુ કરો!');} }
+    function endLive(){ if(confirm('લાઈવ પોસ્ટ ફીડમાં મેલવી છે?')){const v=el('liveVid'),c=document.createElement('canvas');c.width=v.videoWidth||640;c.height=v.videoHeight||640;c.getContext('2d').drawImage(v,0,0,c.width,c.height);posts.unshift({id:Date.now(),username:prof.username,dp:prof.dp,type:'image',isClip:false,src:c.toDataURL('image/jpeg',0.85),filter:'none',overlay:'🔴 LIVE Replay',caption:'લાઈવ સેશન #NgramLive',likes:1,liked:true,reposted:false,saved:false,comments:[],pinned:false,viral:false,time:'હમણાં જ',audioObj:null});save();}if(lStr){lStr.getTracks().forEach(t=>t.stop());lStr=null;}el('liveModal').classList.add('hidden');renFeed();renProf(); }
+
+    function openOwner(){ if(prompt('👑 પાસવર્ડ (1234):')!=='1234')return;renOwn();el('ownModal').classList.remove('hidden'); }
+    function renOwn(){ el('ownU').innerHTML=users.map(u=>`<div class="s-row"><span>${u.username} ${u.suspended?'🚫':'✅'}</span><button onclick="u=users.find(x=>x.username==='${u.username}');u.suspended=!u.suspended;save();renOwn();renSt();" style="background:${u.suspended?'#22c55e':'#ef4444'};color:#fff;border:none;padding:5px 10px;border-radius:8px;">${u.suspended?'ચાલુ':'Suspend'}</button></div>`).join('');el('ownP').innerHTML=posts.map(p=>`<div class="s-row"><span style="max-width:45%;overflow:hidden;white-space:nowrap;">${p.username}: ${p.caption}</span><div style="display:flex;gap:5px;"><button onclick="p=posts.find(x=>x.id===${p.id});p.pinned=!p.pinned;save();renOwn();renFeed();" class="pill" style="width:30px;height:30px;">📌</button><button onclick="p=posts.find(x=>x.id===${p.id});p.viral=!p.viral;save();renOwn();renFeed();" class="pill" style="width:30px;height:30px;">🔥</button><button onclick="delPost(${p.id});renOwn();" class="pill" style="width:30px;height:30px;color:#ef4444;">🗑️</button></div></div>`).join(''); }
+
+    renSt(); renFeed(); renProf();
+  </script>
+</body>
+</html>
