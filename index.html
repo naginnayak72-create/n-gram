@@ -711,3 +711,267 @@
   </script>
 </body>
 </html>
+<!-- N-gram Extra Features Add-on (માલિક પેનલ લૉક, રેકોર્ડિંગ ઇફેક્ટ્સ, પિન/વાયરલ/સસ્પેન્ડ, સોંગ) -->
+<style>
+  .ng-addon-bar {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 9999;
+    display: flex;
+    gap: 6px;
+  }
+  .ng-mini-btn {
+    background: linear-gradient(135deg, #3b82f6, #a855f7, #f97316);
+    color: #fff;
+    border: none;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+  }
+  .ng-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .ng-overlay.open { display: flex; }
+  .ng-box {
+    width: 100%;
+    max-width: 380px;
+    max-height: 90dvh;
+    overflow-y: auto;
+    background: #111827;
+    border: 1px solid #374151;
+    border-radius: 16px;
+    padding: 16px;
+    color: #fff;
+    font-family: sans-serif;
+  }
+  .ng-box h3 { margin: 0 0 12px; font-size: 17px; }
+  .ng-input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #4b5563;
+    background: #030712;
+    color: #fff;
+    margin-bottom: 10px;
+    box-sizing: border-box;
+  }
+  .ng-cam {
+    width: 100%;
+    aspect-ratio: 9/12;
+    background: #000;
+    border-radius: 12px;
+    object-fit: cover;
+    margin-bottom: 8px;
+  }
+  .ng-effects {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    margin-bottom: 10px;
+  }
+  .ng-eff {
+    background: #1f2937;
+    color: #fff;
+    border: 1px solid #4b5563;
+    padding: 6px 10px;
+    border-radius: 16px;
+    font-size: 12px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .ng-eff.active { background: #ec4899; border-color: #ec4899; }
+  .ng-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .ng-btn {
+    flex: 1;
+    padding: 9px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    color: #fff;
+    background: #374151;
+  }
+  .ng-btn.primary { background: linear-gradient(135deg, #3b82f6, #a855f7, #f97316); }
+  .ng-btn.red { background: #dc2626; }
+  .ng-btn.blue { background: #2563eb; }
+  .ng-card {
+    background: #030712;
+    border: 1px solid #1f2937;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+</style>
+
+<!-- ઉપર જમણી બાજુના ક્વિક બટનો -->
+<div class="ng-addon-bar">
+  <button class="ng-mini-btn" onclick="ngOpenCam()">📹 રેકોર્ડ</button>
+  <button class="ng-mini-btn" onclick="ngOpenOwner()">👑 માલિક</button>
+</div>
+
+<!-- 1. રેકોર્ડિંગ + ઇફેક્ટ્સ મોડલ -->
+<div id="ng-cam-modal" class="ng-overlay">
+  <div class="ng-box">
+    <h3>📹 ઇફેક્ટ્સ સાથે રીલ રેકોર્ડ કરો</h3>
+    <video id="ng-cam-video" class="ng-cam" autoplay muted playsinline></video>
+    <div class="ng-effects">
+      <button class="ng-eff active" onclick="ngSetEffect('none', this)">નોર્મલ</button>
+      <button class="ng-eff" onclick="ngSetEffect('grayscale(100%)', this)">B&amp;W</button>
+      <button class="ng-eff" onclick="ngSetEffect('sepia(80%)', this)">વિન્ટેજ</button>
+      <button class="ng-eff" onclick="ngSetEffect('saturate(200%) contrast(115%)', this)">વાયરલ</button>
+      <button class="ng-eff" onclick="ngSetEffect('hue-rotate(180deg)', this)">કૂલ</button>
+      <button class="ng-eff" onclick="ngSetEffect('brightness(125%)', this)">બ્રાઈટ</button>
+    </div>
+    <input type="text" id="ng-song-name" class="ng-input" placeholder="🎵 સોંગનું નામ (કોઈ પણ રીલનું સોંગ)" />
+    <div class="ng-row">
+      <button class="ng-btn red" id="ng-rec-toggle" onclick="ngToggleRec()">● શરૂ કરો</button>
+      <button class="ng-btn primary" onclick="ngDownloadRec()">⬇ સેવ/ડાઉનલોડ</button>
+      <button class="ng-btn" onclick="ngCloseCam()">બંધ કરો</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. માલિક પેનલ (PIN: 7777) -->
+<div id="ng-owner-modal" class="ng-overlay">
+  <div class="ng-box">
+    <h3>👑 માલિક પેનલ (પિન/વાયરલ/સસ્પેન્ડ)</h3>
+    <div id="ng-pin-box">
+      <input type="password" id="ng-pin-val" class="ng-input" placeholder="PIN નાખો (ડિફોલ્ટ: 7777)" />
+      <div class="ng-row">
+        <button class="ng-btn primary" onclick="ngUnlockOwner()">અનલૉક</button>
+        <button class="ng-btn" onclick="ngCloseOwner()">બંધ</button>
+      </div>
+    </div>
+    <div id="ng-owner-body" style="display:none;">
+      <input type="text" id="ng-susp-id" class="ng-input" placeholder="આઈડી સસ્પેન્ડ કરવા નામ લખો (દા.ત. @user)" />
+      <button class="ng-btn red" style="width:100%; margin-bottom:10px;" onclick="ngSuspendUser()">🚫 આઈડી સસ્પેન્ડ / એક્ટિવ કરો</button>
+      <div id="ng-owner-list"></div>
+      <button class="ng-btn" style="width:100%; margin-top:8px;" onclick="ngCloseOwner()">🔒 બંધ કરો</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const NG_OWNER_PIN = "7777"; // તમારો PIN અહીં બદલી શકો
+  let ngStream = null, ngRec = null, ngChunks = [], ngBlob = null;
+
+  function ngOpenCam() {
+    document.getElementById("ng-cam-modal").classList.add("open");
+    navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+      .then(s => {
+        ngStream = s;
+        document.getElementById("ng-cam-video").srcObject = s;
+      })
+      .catch(() => alert("કેમેરા અને માઈકની પરમિશન ચાલુ કરો!"));
+  }
+
+  function ngCloseCam() {
+    document.getElementById("ng-cam-modal").classList.remove("open");
+    if (ngStream) { ngStream.getTracks().forEach(t => t.stop()); ngStream = null; }
+  }
+
+  function ngSetEffect(f, btn) {
+    document.getElementById("ng-cam-video").style.filter = f;
+    document.querySelectorAll(".ng-eff").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  function ngToggleRec() {
+    const b = document.getElementById("ng-rec-toggle");
+    if (!ngRec || ngRec.state === "inactive") {
+      if (!ngStream) return;
+      ngChunks = [];
+      ngRec = new MediaRecorder(ngStream);
+      ngRec.ondataavailable = e => { if (e.data.size) ngChunks.push(e.data); };
+      ngRec.onstop = () => {
+        ngBlob = new Blob(ngChunks, { type: "video/webm" });
+        b.textContent = "✓ રેકોર્ડ થયું!";
+      };
+      ngRec.start();
+      b.textContent = "■ રોકો";
+    } else {
+      ngRec.stop();
+    }
+  }
+
+  function ngDownloadRec() {
+    if (!ngBlob) return alert("પહેલા વીડિયો રેકોર્ડ કરો!");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(ngBlob);
+    a.download = "ngram-reel.webm";
+    a.click();
+  }
+
+  function ngOpenOwner() {
+    document.getElementById("ng-owner-modal").classList.add("open");
+  }
+
+  function ngCloseOwner() {
+    document.getElementById("ng-owner-modal").classList.remove("open");
+    document.getElementById("ng-pin-box").style.display = "block";
+    document.getElementById("ng-owner-body").style.display = "none";
+    document.getElementById("ng-pin-val").value = "";
+  }
+
+  function ngUnlockOwner() {
+    if (document.getElementById("ng-pin-val").value.trim() !== NG_OWNER_PIN) {
+      return alert("ખોટો PIN!");
+    }
+    document.getElementById("ng-pin-box").style.display = "none";
+    document.getElementById("ng-owner-body").style.display = "block";
+    ngRenderList();
+  }
+
+  function ngSuspendUser() {
+    const id = document.getElementById("ng-susp-id").value.trim();
+    if (!id) return;
+    let list = JSON.parse(localStorage.getItem("ng_suspended") || "[]");
+    if (list.includes(id)) list = list.filter(x => x !== id);
+    else list.push(id);
+    localStorage.setItem("ng_suspended", JSON.stringify(list));
+    alert("સસ્પેન્ડ લિસ્ટ અપડેટ થયું: " + list.join(", "));
+    ngRenderList();
+  }
+
+  function ngRenderList() {
+    const susp = JSON.parse(localStorage.getItem("ng_suspended") || "[]");
+    const box = document.getElementById("ng-owner-list");
+    box.innerHTML = `<div class="ng-card"><strong>🚫 સસ્પેન્ડ ID:</strong> ${susp.length ? susp.join(", ") : "એક પણ નહીં"}</div>`;
+    if (typeof videos !== "undefined" && Array.isArray(videos)) {
+      videos.forEach(v => {
+        box.innerHTML += `<div class="ng-card">
+          <div><strong>${v.caption || "Reel"}</strong> (${v.user || "@ngram"})</div>
+          <div class="ng-row">
+            <button class="ng-btn blue" onclick="vPin(${v.id})">📌 પિન</button>
+            <button class="ng-btn primary" onclick="vViral(${v.id})">🔥 વાયરલ</button>
+          </div>
+        </div>`;
+      });
+    }
+  }
+
+  function vPin(id) {
+    if (typeof videos === "undefined") return;
+    const item = videos.find(x => x.id === id);
+    if (item) { item.pinned = !item.pinned; if (typeof renderAll === "function") renderAll(); alert("પિન સ્ટેટસ બદલાયું!"); }
+  }
+
+  function vViral(id) {
+    if (typeof videos === "undefined") return;
+    const item = videos.find(x => x.id === id);
+    if (item) { item.viral = true; item.likes = (item.likes || 0) + 100; if (typeof renderAll === "function") renderAll(); alert("🔥 વીડિયો વાયરલ થયો!"); }
+  }
+</script>
