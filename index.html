@@ -4,390 +4,710 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>N-gram</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='ng' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2306b6d4'/%3E%3Cstop offset='50%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='32' fill='url(%23ng)'/%3E%3Cpath d='M36 86V34h13l23 33V34h12v52H72L48 52v34H36z' fill='%23fff'/%3E%3Ccircle cx='88' cy='28' r='8' fill='%23facc15'/%3E%3C/svg%3E" />
-  <meta name="theme-color" content="#070b14" />
   <style>
-    :root { --bg:#070b14; --card:#0f172a; --elev:#1e293b; --bdr:rgba(148,163,184,0.16); --grad:linear-gradient(135deg,#06b6d4,#3b82f6); --txt:#f8fafc; --mut:#94a3b8; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; -webkit-tap-highlight-color:transparent; }
-    body { background:var(--bg); color:var(--txt); padding-bottom:84px; overflow-x:hidden; }
-    .hidden { display:none !important; }
-    button { cursor:pointer; font-family:inherit; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    .top-bar { position:sticky; top:0; z-index:30; background:rgba(7,11,20,0.92); backdrop-filter:blur(12px); display:flex; align-items:center; justify-content:space-between; padding:11px 15px; border-bottom:1px solid var(--bdr); }
-    .pill { background:var(--elev); border:1px solid var(--bdr); color:var(--txt); width:36px; height:36px; border-radius:12px; font-size:16px; display:flex; align-items:center; justify-content:center; position:relative; }
-    .dot { position:absolute; top:5px; right:5px; width:8px; height:8px; border-radius:50%; background:#ef4444; }
+    body {
+      background: #000000;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+    }
 
-    /* Stories */
-    .stories { display:flex; gap:12px; padding:13px 15px; overflow-x:auto; scrollbar-width:none; }
-    .stories::-webkit-scrollbar { display:none; }
-    .s-card { display:flex; flex-direction:column; align-items:center; width:72px; flex-shrink:0; cursor:pointer; }
-    .sq-ring { width:66px; height:66px; border-radius:20px; padding:2.5px; background:var(--elev); position:relative; }
-    .sq-ring.on { background:linear-gradient(135deg,#06b6d4,#6366f1,#ec4899); }
-    .sq-ring img { width:100%; height:100%; border-radius:17px; object-fit:cover; border:2px solid var(--bg); }
-    .s-plus { position:absolute; bottom:-3px; right:-3px; width:22px; height:22px; border-radius:8px; background:var(--grad); color:#fff; font-size:14px; font-weight:800; display:flex; align-items:center; justify-content:center; border:2px solid var(--bg); }
-    .s-lbl { font-size:11.5px; margin-top:6px; color:var(--mut); max-width:70px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    /* ટોપ હેડર */
+    .top-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 100;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent);
+      pointer-events: none;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #a855f7, #f97316);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(168, 85, 247, 0.5);
+    }
+    .brand-name {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+    }
 
-    /* Feed Cards */
-    .post { margin:10px 12px 16px; background:var(--card); border:1px solid var(--bdr); border-radius:20px; overflow:hidden; }
-    .p-head { display:flex; align-items:center; justify-content:space-between; padding:11px 14px; }
-    .p-user { display:flex; align-items:center; gap:10px; cursor:pointer; }
-    .p-user img { width:38px; height:38px; border-radius:12px; object-fit:cover; }
-    .p-media { width:100%; max-height:460px; background:#020617; position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden; user-select:none; }
-    .p-media img, .p-media video { width:100%; max-height:460px; object-fit:cover; display:block; }
-    .p-ov { position:absolute; bottom:16px; left:16px; right:16px; text-align:center; font-size:18px; font-weight:800; text-shadow:0 2px 10px #000; pointer-events:none; }
-    .p-foot { padding:11px 14px; }
-    .act-bar { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
-    .act-chip { background:var(--elev); border:1px solid var(--bdr); color:var(--txt); padding:6px 11px; border-radius:12px; font-size:13px; font-weight:700; display:flex; align-items:center; gap:5px; }/* FULL-SCREEN VERTICAL REELS (N-CLIPS) */
-    .reels-snap { position:fixed; inset:0; background:#000; z-index:25; overflow-y:scroll; scroll-snap-type:y mandatory; scrollbar-width:none; }
-    .reels-snap::-webkit-scrollbar { display:none; }
-    .reel-slide { position:relative; width:100vw; height:100vh; scroll-snap-align:start; background:#020617; display:flex; align-items:center; justify-content:center; overflow:hidden; }
-    .reel-slide video, .reel-slide img { width:100%; height:100%; object-fit:cover; }
-    .reel-top-bar { position:fixed; top:0; left:0; right:0; z-index:35; display:flex; align-items:center; justify-content:space-between; padding:14px 16px; background:linear-gradient(to bottom,rgba(0,0,0,0.65),transparent); pointer-events:none; }
-    .reel-top-bar button { pointer-events:auto; }
-    .reel-right-actions { position:absolute; right:14px; bottom:115px; z-index:20; display:flex; flex-direction:column; align-items:center; gap:18px; }
-    .reel-act-btn { background:rgba(15,23,42,0.55); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,0.18); color:#fff; width:46px; height:46px; border-radius:50%; font-size:20px; display:flex; align-items:center; justify-content:center; }
-    .reel-act-lbl { font-size:11.5px; font-weight:700; text-shadow:0 1px 4px #000; margin-top:3px; text-align:center; }
-    .reel-bottom-info { position:absolute; left:14px; right:74px; bottom:88px; z-index:20; text-shadow:0 2px 8px rgba(0,0,0,0.9); }
+    /* પેજ કન્ટેનર */
+    .page {
+      display: none;
+      width: 100%;
+      height: calc(100dvh - 68px);
+      overflow-y: auto;
+      background: #000;
+    }
+    .page.active {
+      display: block;
+    }
 
-    /* Profile & Grid */
-    .hero { margin:12px; padding:16px; background:var(--card); border:1px solid var(--bdr); border-radius:22px; }
-    .stats { display:flex; flex:1; justify-content:space-around; text-align:center; background:var(--elev); padding:10px 4px; border-radius:16px; }
-    .st-num { font-size:17px; font-weight:800; color:#38bdf8; }
-    .st-lbl { font-size:11px; color:var(--mut); }
-    .p-btn { flex:1; background:var(--elev); color:#fff; border:1px solid var(--bdr); border-radius:12px; padding:9px; font-size:13px; font-weight:700; }
-    .p-btn.pri { background:var(--grad); border:none; }
-    .tabs { display:flex; gap:6px; padding:4px 12px 10px; }
-    .tab { flex:1; padding:9px 4px; text-align:center; font-size:12.5px; font-weight:700; background:var(--card); color:var(--mut); border-radius:12px; border:1px solid var(--bdr); cursor:pointer; }
-    .tab.active { background:var(--grad); color:#fff; border:none; }
-    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:0 12px; }
-    .cell { aspect-ratio:1/1; background:var(--card); border-radius:14px; position:relative; overflow:hidden; cursor:pointer; border:1px solid var(--bdr); }
-    .cell img, .cell video { width:100%; height:100%; object-fit:cover; }
-    .badge { position:absolute; bottom:6px; left:6px; background:rgba(0,0,0,0.68); padding:2px 6px; border-radius:6px; font-size:10px; font-weight:700; }
+    /* રીલ્સ ફીડ */
+    .reels-feed {
+      height: 100%;
+      width: 100%;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+    }
+    .reels-feed::-webkit-scrollbar {
+      display: none;
+    }
 
-    /* Floating Navigation */
-    .f-nav { position:fixed; bottom:12px; left:16px; right:16px; height:58px; background:rgba(15,23,42,0.95); backdrop-filter:blur(14px); border:1px solid rgba(56,189,248,0.28); border-radius:28px; display:flex; align-items:center; justify-content:space-around; z-index:40; box-shadow:0 10px 25px rgba(0,0,0,0.65); }
-    .n-btn { background:none; border:none; color:var(--mut); font-size:21px; padding:8px; }
-    .n-btn.active { color:#38bdf8; transform:scale(1.12); }
-    .n-plus { background:var(--grad); color:#fff; border:none; width:44px; height:44px; border-radius:16px; font-size:22px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+    .reel-card {
+      position: relative;
+      width: 100%;
+      height: calc(100dvh - 68px);
+      scroll-snap-align: start;
+      background: #050505;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
 
-    /* Modals & Filters */
-    .modal { position:fixed; inset:0; background:var(--bg); z-index:80; display:flex; flex-direction:column; overflow-y:auto; }
-    .m-top { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid var(--bdr); position:sticky; top:0; background:var(--bg); z-index:15; }
-    .inp { width:100%; background:var(--elev); border:1px solid var(--bdr); color:#fff; padding:11px 13px; border-radius:12px; font-size:14px; outline:none; }
-    .chip { background:var(--elev); border:1px solid var(--bdr); color:#fff; padding:7px 13px; border-radius:12px; font-size:12px; white-space:nowrap; }
-    .chip.active { background:var(--grad); border:none; font-weight:700; }
-    .filter-original { filter:none; }
-    .filter-vibrant { filter:saturate(1.7) contrast(1.08); }
-    .filter-bw { filter:grayscale(100%); }
-    .filter-vintage { filter:sepia(0.65) contrast(1.05); }
+    .reel-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: pointer;
+    }
+
+    /* મ્યુટ / અનમ્યુટ નાનો ફ્લેશ મેસેજ */
+    .sound-toast {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .sound-toast.show {
+      opacity: 1;
+    }
+
+    /* જમણી બાજુના એક્શન બટન (વોલ્યુમ વગર) */
+    .reel-actions {
+      position: absolute;
+      right: 12px;
+      bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      z-index: 20;
+    }
+    .action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: #fff;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+    .action-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .action-btn.liked svg {
+      fill: #ff2d55;
+      stroke: #ff2d55;
+    }
+
+    /* નીચેની બાજુનું કેપ્શન */
+    .reel-info {
+      position: absolute;
+      left: 14px;
+      right: 80px;
+      bottom: 24px;
+      z-index: 20;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+    .reel-user {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .reel-caption {
+      font-size: 13px;
+      color: #e5e7eb;
+      margin-bottom: 6px;
+    }
+    .reel-audio {
+      font-size: 12px;
+      color: #d1d5db;
+    }
+
+    /* ખાલી સ્ક્રીન મેસેજ */
+    .empty-state {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: #9ca3af;
+      gap: 14px;
+    }
+    .empty-btn {
+      background: linear-gradient(135deg, #3b82f6, #a855f7, #f97316);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* અન્ય પેજ (સર્ચ, માલિક પેનલ, પ્રોફાઈલ) */
+    .panel-box {
+      padding: 72px 16px 24px;
+    }
+    .panel-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #333;
+      background: #111;
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 16px;
+      outline: none;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .grid-item {
+      aspect-ratio: 9 / 16;
+      background: #111;
+      overflow: hidden;
+      border-radius: 4px;
+      position: relative;
+    }
+    .grid-item video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .admin-card {
+      background: #111;
+      border: 1px solid #222;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .del-btn {
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* પ્રોફાઈલ હેડર */
+    .profile-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 22px;
+      gap: 8px;
+    }
+    .profile-big-avatar {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #a855f7, #f97316);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 900;
+    }
+
+    /* અપલોડ મોડલ */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.show {
+      display: flex;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: #111827;
+      border: 1px solid #374151;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-box input[type="text"],
+    .modal-box input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      background: #030712;
+      color: #fff;
+      font-size: 14px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .btn-cancel {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #4b5563;
+      background: transparent;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-upload {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(135deg, #3b82f6, #a855f7, #f97316);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* નીચેનું નવું N-gram ગુજરાતી નેવિગેશન બાર */
+    .ngram-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 68px;
+      background: #000000;
+      border-top: 1px solid #1f2937;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 150;
+    }
+    .ngram-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #9ca3af;
+      font-size: 11px;
+      font-weight: 500;
+      gap: 3px;
+      cursor: pointer;
+      width: 20%;
+      user-select: none;
+    }
+    .ngram-nav-item.active {
+      color: #ffffff;
+    }
+    .ngram-nav-item.active::after {
+      content: '';
+      width: 4px;
+      height: 4px;
+      background: #d946ef;
+      border-radius: 50%;
+      margin-top: 1px;
+    }
+    .ngram-plus-btn {
+      width: 48px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #3b82f6, #a855f7, #f97316);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #000000;
+      font-size: 28px;
+      font-weight: 700;
+      box-shadow: 0 2px 12px rgba(168, 85, 247, 0.45);
+    }
+    .ngram-profile-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #3b82f6);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
   </style>
-</head><body>
-  <input type="file" id="galInp" accept="image/*,video/*" class="hidden" />
-  <input type="file" id="stInp" accept="image/*,video/*" class="hidden" />
-  <input type="file" id="dpInp" accept="image/*" class="hidden" />
+</head>
+<body>
 
-  <!-- 1. HOME FEED -->
-  <div id="pg-home">
-    <div class="top-bar">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <svg width="28" height="28" viewBox="0 0 120 120"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#06b6d4"/><stop offset="55%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs><rect width="120" height="120" rx="34" fill="url(#lg)"/><path d="M36 86V34h13l23 33V34h12v52H72L48 52v34H36z" fill="#fff"/><circle cx="88" cy="28" r="8" fill="#facc15"/></svg>
-        <span style="background:linear-gradient(90deg,#38bdf8,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:21px;">N-gram</span>
+  <!-- ટોપ બ્રાન્ડ હેડર -->
+  <div class="top-header">
+    <div class="brand-logo">N</div>
+    <div class="brand-name">N-gram</div>
+  </div>
+
+  <!-- 1. રીલ્સ પેજ -->
+  <div id="page-reels" class="page active">
+    <div id="reels-feed" class="reels-feed"></div>
+  </div>
+
+  <!-- 2. સર્ચ પેજ -->
+  <div id="page-search" class="page">
+    <div class="panel-box">
+      <div class="panel-title">સર્ચ</div>
+      <input type="text" id="search-input" class="search-input" placeholder="વીડિયો કે નામ શોધો..." oninput="renderSearch()" />
+      <div id="search-results" class="grid-3"></div>
+    </div>
+  </div>
+
+  <!-- 3. માલિક પેનલ -->
+  <div id="page-admin" class="page">
+    <div class="panel-box">
+      <div class="panel-title">👑 માલિક પેનલ</div>
+      <p style="font-size:13px; color:#9ca3af; margin-bottom:14px;">કુલ અપલોડ થયેલા વીડિયો: <strong id="admin-count" style="color:#fff;">0</strong></p>
+      <div id="admin-list"></div>
+    </div>
+  </div>
+
+  <!-- 4. પ્રોફાઈલ પેજ -->
+  <div id="page-profile" class="page">
+    <div class="panel-box">
+      <div class="profile-header">
+        <div class="profile-big-avatar">N</div>
+        <div style="font-size:18px; font-weight:700;">@ngram</div>
+        <div style="font-size:13px; color:#9ca3af;"><span id="profile-count">0</span> પોસ્ટ</div>
       </div>
-      <div style="display:flex;gap:8px;">
-        <button class="pill" onclick="openPlus()">➕</button>
-        <button class="pill" onclick="openAct()">❤️<span id="nDot" class="dot hidden"></span></button>
-        <button class="pill" onclick="openInbox()">💬</button>
+      <div id="profile-grid" class="grid-3"></div>
+    </div>
+  </div>
+
+  <!-- વીડિયો અપલોડ મોડલ -->
+  <div id="upload-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h3 style="font-size:18px;">નવો વીડિયો અપલોડ કરો</h3>
+      <input type="file" id="video-file" accept="video/*" />
+      <input type="text" id="video-caption" placeholder="કેપ્શન લખો (જેમ કે: Jai Mahakali)" />
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeUpload()">રદ કરો</button>
+        <button class="btn-upload" onclick="uploadVideo()">અપલોડ કરો</button>
       </div>
     </div>
-    <div class="stories" id="stRow"></div>
-    <div id="feedBox"></div>
   </div>
 
-  <!-- 2. FULL-SCREEN VERTICAL REELS (N-CLIPS) -->
-  <div id="pg-reels" class="hidden">
-    <div class="reel-top-bar">
-      <span style="font-size:20px;font-weight:900;color:#fff;text-shadow:0 2px 8px #000;">🎬 N-Clips</span>
-      <button class="pill" onclick="openGal()" style="background:rgba(15,23,42,0.75);">➕</button>
+  <!-- નીચેનું ગુજરાતી નેવિગેશન બાર -->
+  <div class="ngram-bottom-nav">
+    <div class="ngram-nav-item active" data-tab="reels" onclick="switchTab('reels', this)">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="18" height="18" rx="4"/>
+        <polygon points="10,8 16,12 10,16" fill="currentColor"/>
+      </svg>
+      <span>રીલ્સ</span>
     </div>
-    <div class="reels-snap" id="reelsBox"></div>
-  </div>
 
-  <!-- 3. SEARCH -->
-  <div id="pg-search" class="hidden">
-    <div style="padding:12px 14px;border-bottom:1px solid var(--bdr);"><input id="srchInp" class="inp" placeholder="🔍 કોઈપણ પોસ્ટ કે કેપ્શન શોધો..." oninput="renderSrch()" /></div>
-    <div class="grid" id="expGrid" style="padding-top:12px;"></div>
-  </div>
+    <div class="ngram-nav-item" data-tab="search" onclick="switchTab('search', this)">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7"/>
+        <line x1="16.5" y1="16.5" x2="21" y2="21"/>
+      </svg>
+      <span>સર્ચ</span>
+    </div>
 
-  <!-- 4. MY PROFILE -->
-  <div id="pg-profile" class="hidden">
-    <div class="top-bar">
-      <div style="display:flex;align-items:center;gap:10px;"><button class="pill" onclick="openPlus()">➕</button><span style="font-size:17px;font-weight:800;" id="myU">ngram_official</span></div>
-      <div style="display:flex;gap:8px;"><button class="pill" onclick="openInbox()">💬</button></div>
+    <div class="ngram-nav-item" onclick="openUpload()">
+      <div class="ngram-plus-btn">+</div>
     </div>
-    <div class="hero">
-      <div style="display:flex;align-items:center;gap:14px;">
-        <div class="sq-ring" id="myRing" style="width:80px;height:80px;cursor:pointer;" onclick="el('dpInp').click()"><img id="myDp" src="" /><div class="s-plus" onclick="event.stopPropagation();pickSt()">+</div></div>
-        <div class="stats">
-          <div><div class="st-num" id="cntP">0</div><div class="st-lbl">Posts</div></div>
-          <div><div class="st-num" id="cntF1">1</div><div class="st-lbl">Followers</div></div>
-          <div><div class="st-num" id="cntF2">0</div><div class="st-lbl">Following</div></div>
-        </div>
-      </div>
-      <div style="margin-top:12px;font-size:13.5px;"><b id="myN">N-gram Official</b><div id="myB" style="color:var(--mut);margin-top:3px;">N-gram પર આપનું સ્વાગત છે!</div></div>
-      <div style="display:flex;gap:8px;margin-top:12px;"><button class="p-btn" onclick="openEdit()">✏️ Edit Profile</button><button class="p-btn" onclick="alert('ID Link Copied: '+location.href)">🔗 Share ID</button></div>
-    </div>
-    <div class="tabs">
-      <div class="tab active" onclick="setTab('grid',this)">⊞ Posts</div>
-      <div class="tab" onclick="setTab('reels',this)">🎬 Clips</div>
-      <div class="tab" onclick="setTab('saved',this)">🔖 Saved</div>
-    </div>
-    <div class="grid" id="myGrid"></div>
-  </div>
 
-  <!-- FLOATING NAVIGATION -->
-  <nav class="f-nav">
-    <button class="n-btn active" id="nb-home" onclick="goPage('home')">🏠</button>
-    <button class="n-btn" id="nb-search" onclick="goPage('search')">🔍</button>
-    <button class="n-plus" onclick="openPlus()">+</button>
-    <button class="n-btn" id="nb-reels" onclick="goPage('reels')">🎬</button>
-    <button class="n-btn" id="nb-profile" onclick="goPage('profile')">👤</button>
-  </nav><!-- PLUS MENU -->
-  <div id="plusModal" class="hidden" onclick="if(event.target===this)this.classList.add('hidden')" style="position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:92;display:flex;align-items:flex-end;">
-    <div style="width:100%;background:var(--card);border-top-left-radius:24px;border-top-right-radius:24px;padding:16px 18px 30px;border-top:1px solid var(--bdr);">
-      <div onclick="el('plusModal').classList.add('hidden');openGal();" style="padding:14px 8px;border-bottom:1px solid var(--bdr);font-weight:800;color:#38bdf8;cursor:pointer;">🖼️ પોસ્ટ / વીડિયો (રીલ) અપલોડ કરો — ગેલેરીમાંથી</div>
-      <div onclick="el('plusModal').classList.add('hidden');pickSt();" style="padding:14px 8px;font-weight:700;color:#a855f7;cursor:pointer;">📖 સ્ટેટસ / સ્ટોરી મૂકો</div>
+    <div class="ngram-nav-item" data-tab="admin" onclick="switchTab('admin', this)">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 18h18l-2-10-4 4-3-6-3 6-4-4-2 10z"/>
+      </svg>
+      <span>માલિક પેનલ</span>
+    </div>
+
+    <div class="ngram-nav-item" data-tab="profile" onclick="switchTab('profile', this)">
+      <div class="ngram-profile-circle">N</div>
+      <span>પ્રોફાઈલ</span>
     </div>
   </div>
 
-  <!-- UPLOAD COMPOSER MODAL -->
-  <div id="upModal" class="modal hidden" style="z-index:95;">
-    <div class="m-top">
-      <button class="pill" onclick="closeUpModal()">←</button>
-      <b>નવી પોસ્ટ / વીડિયો</b>
-      <button class="p-btn pri" style="flex:none;padding:7px 16px;" id="pubBtn" onclick="publishPost()">Post કરો</button>
-    </div>
-    <div style="padding:14px;display:flex;flex-direction:column;gap:12px;">
-      <div style="background:#020617;border-radius:16px;overflow:hidden;text-align:center;min-height:180px;display:flex;align-items:center;justify-content:center;">
-        <img id="upImgPrev" class="hidden" style="width:100%;max-height:320px;object-fit:contain;" />
-        <video id="upVidPrev" class="hidden" controls playsinline style="width:100%;max-height:320px;"></video>
-      </div>
-      <div style="display:flex;gap:8px;overflow-x:auto;">
-        <button class="chip active" onclick="setUpFilter('original',this)">ઓરિજિનલ</button>
-        <button class="chip" onclick="setUpFilter('vibrant',this)">વાઈબ્રન્ટ</button>
-        <button class="chip" onclick="setUpFilter('bw',this)">B&W</button>
-        <button class="chip" onclick="setUpFilter('vintage',this)">વિન્ટેજ</button>
-      </div>
-      <input id="upOv" class="inp" placeholder="ફોટો/વીડિયો પર ટેક્સ્ટ..." />
-      <textarea id="upCap" class="inp" rows="2" placeholder="કેપ્શન લખો... (દા.ત. બધાનું સ્વાગત છે 😊)"></textarea>
-      <div id="upStatus" style="font-size:13px;color:#38bdf8;text-align:center;"></div>
-    </div>
-  </div>
-
-  <!-- COMMENTS, INBOX, ACTIVITY, EDIT PROFILE, STORY VIEWER -->
-  <div id="cmtModal" class="modal hidden" style="z-index:88;"><div class="m-top"><button class="pill" onclick="el('cmtModal').classList.add('hidden')">←</button><b>💬 કોમેન્ટ્સ</b><span style="width:36px"></span></div><div id="cmtList" style="flex:1;padding:14px;overflow-y:auto;"></div><div style="padding:10px 14px;border-top:1px solid var(--bdr);background:var(--card);display:flex;gap:8px;"><input id="cmtInp" class="inp" placeholder="કોમેન્ટ લખો..." /><button onclick="addCmt()" style="background:var(--grad);border:none;color:#fff;padding:0 16px;border-radius:12px;font-weight:800;">Post</button></div></div>
-  <div id="inbModal" class="modal hidden" style="z-index:87;"><div class="m-top"><button class="pill" onclick="el('inbModal').classList.add('hidden')">←</button><b>💬 મેસેજ (DM)</b><span style="width:36px"></span></div><div id="inbList" style="padding:14px;color:var(--mut);text-align:center;">હજુ કોઈ નવો મેસેજ નથી.</div></div>
-  <div id="actModal" class="modal hidden" style="z-index:86;"><div class="m-top"><button class="pill" onclick="el('actModal').classList.add('hidden')">←</button><b>❤️ નોટિફિકેશન</b><span style="width:36px"></span></div><div id="actList" style="padding:14px;"></div></div>
-  <div id="editModal" class="modal hidden" style="z-index:91;"><div class="m-top"><button class="pill" onclick="el('editModal').classList.add('hidden')">←</button><b>✏️ Edit Profile</b><button class="p-btn pri" style="flex:none;padding:6px 14px;" onclick="saveProfile()">Save</button></div><div style="padding:16px;display:flex;flex-direction:column;gap:12px;"><input id="edU" class="inp" placeholder="Username" /><input id="edN" class="inp" placeholder="નામ" /><textarea id="edB" class="inp" rows="3" placeholder="Bio"></textarea></div></div>
-  <div id="stvModal" class="modal hidden" style="z-index:93;" onclick="closeSt()"><div style="position:relative;flex:1;background:#000;display:flex;flex-direction:column;justify-content:space-between;"><div style="position:relative;z-index:10;padding:14px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(to bottom,rgba(0,0,0,0.75),transparent);"><b id="stvU"></b><button class="pill" onclick="closeSt()">✕</button></div><div id="stvMedia" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;"></div></div></div><script>
-    const el = id => document.getElementById(id);
-    const DEFAULT_DP = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' fill='url(%23g)'/%3E%3Ctext x='60' y='74' font-size='52' font-weight='bold' text-anchor='middle' fill='%23fff'%3EN%3C/text%3E%3C/svg%3E";
-
-    const DB_NAME = "NgramFullDB_v2";
-    let db = null;
-    let posts = [];
-    let stories = [];
-    let selFile = null;
-    let selType = "";
-    let selFilter = "original";
-    let curTab = "grid";
-    let curCmtPostId = null;
-
-    let profile = JSON.parse(localStorage.getItem("ngram_profile") || "null") || {
-      username: "ngram_official",
-      name: "N-gram Official",
-      bio: "N-gram પર આપનું સ્વાગત છે!",
-      dp: DEFAULT_DP
-    };
+  <script>
+    // IndexedDB સેટઅપ (મોટા વીડિયો માટે)
+    let db;
+    let videos = [];
+    const DB_NAME = "NgramDB_v2";
+    const STORE_NAME = "reels";
 
     function initDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = e => {
-          const d = e.target.result;
-          if (!d.objectStoreNames.contains("posts")) d.createObjectStore("posts", { keyPath: "id" });
-          if (!d.objectStoreNames.contains("stories")) d.createObjectStore("stories", { keyPath: "id" });
-        };
-        req.onsuccess = e => {
-          db = e.target.result;
-          resolve(db);
-          loadAll();
-        };
-        req.onerror = reject;
-      });
-    }
-
-    function loadAll() {
-      if (!db) return;
-      db.transaction("posts", "readonly").objectStore("posts").getAll().onsuccess = e => {
-        posts = (e.target.result || []).sort((a, b) => b.id - a.id);
-        renderHome(); renderReels(); renderProfile(); renderSrch();
+      const request = indexedDB.open(DB_NAME, 1);
+      request.onupgradeneeded = (e) => {
+        db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME, { keyPath: "id" });
+        }
       };
-      db.transaction("stories", "readonly").objectStore("stories").getAll().onsuccess = e => {
-        stories = (e.target.result || []).sort((a, b) => b.id - a.id);
-        renderStories();
+      request.onsuccess = (e) => {
+        db = e.target.result;
+        loadVideos();
       };
     }
 
-    function goPage(pg) {
-      ["home", "reels", "search", "profile"].forEach(p => {
-        el("pg-" + p).classList.toggle("hidden", p !== pg);
-        el("nb-" + p).classList.toggle("active", p === pg);
-      });
-      if (pg === "profile") renderProfile();
-      if (pg === "reels") renderReels();
-      if (pg === "search") renderSrch();
-    }
-
-    function openPlus() { el("plusModal").classList.remove("hidden"); }
-    function openGal() { el("galInp").click(); }
-    function pickSt() { el("stInp").click(); }
-    function openInbox() { el("inbModal").classList.remove("hidden"); }
-    function openAct() {
-      el("nDot").classList.add("hidden");
-      el("actList").innerHTML = posts.length
-        ? posts.slice(0, 10).map(p => `<div style="padding:10px 0;border-bottom:1px solid var(--bdr);font-size:13px;">તમારી પોસ્ટ ${p.type === "video" ? "વીડિયો" : "ફોટો"} લાઈવ છે (${p.createdAt})</div>`).join("")
-        : "<div style='color:var(--mut);text-align:center;'>હજુ કોઈ નોટિફિકેશન નથી.</div>";
-      el("actModal").classList.remove("hidden");
-    }
-
-    el("galInp").addEventListener("change", e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      selFile = file;
-      selType = file.type.startsWith("video/") ? "video" : "image";
-      selFilter = "original";
-      const url = URL.createObjectURL(file);
-      el("upImgPrev").classList.toggle("hidden", selType !== "image");
-      el("upVidPrev").classList.toggle("hidden", selType !== "video");
-      if (selType === "video") { el("upVidPrev").src = url; el("upVidPrev").className = "filter-original"; }
-      else { el("upImgPrev").src = url; el("upImgPrev").className = "filter-original"; }
-      el("upStatus").textContent = (selType === "video" ? "વીડિયો" : "ફોટો") + " પસંદ થયો: " + (file.size / (1024 * 1024)).toFixed(1) + " MB";
-      el("upModal").classList.remove("hidden");
-    });
-
-    function setUpFilter(f, btn) {
-      selFilter = f;
-      btn.parentElement.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-      btn.classList.add("active");
-      el("upImgPrev").className = "filter-" + f;
-      el("upVidPrev").className = "filter-" + f;
-    }
-
-    function closeUpModal() { el("upModal").classList.add("hidden"); el("galInp").value = ""; selFile = null; }
-
-    function publishPost() {
-      if (!selFile || !db) return;
-      el("pubBtn").disabled = true;
-      el("upStatus").textContent = "સેવ થઈ રહ્યું છે...";
-      const postObj = {
-        id: Date.now(), type: selType, fileBlob: selFile, filter: selFilter,
-        overlay: el("upOv").value.trim(), caption: el("upCap").value.trim(),
-        likes: 0, liked: false, saved: false, comments: [],
-        createdAt: new Date().toLocaleString("gu-IN")
-      };
-      db.transaction("posts", "readwrite").objectStore("posts").add(postObj).onsuccess = () => {
-        el("pubBtn").disabled = false; el("upOv").value = ""; el("upCap").value = "";
-        closeUpModal(); el("nDot").classList.remove("hidden"); loadAll(); goPage("home");
+    function loadVideos() {
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.getAll();
+      req.onsuccess = () => {
+        videos = req.result.sort((a, b) => b.id - a.id);
+        renderAll();
       };
     }
 
-    el("stInp").addEventListener("change", e => {
-      const file = e.target.files[0];
-      if (!file || !db) return;
-      db.transaction("stories", "readwrite").objectStore("stories").add({
-        id: Date.now(), type: file.type.startsWith("video/") ? "video" : "image", fileBlob: file
-      }).onsuccess = () => { el("stInp").value = ""; loadAll(); };
-    });function renderStories() {
-      let html = `<div class="s-card" onclick="pickSt()"><div class="sq-ring"><img src="${profile.dp}" /><div class="s-plus">+</div></div><div class="s-lbl">તમારી સ્ટોરી</div></div>`;
-      stories.forEach((s, i) => {
-        const url = URL.createObjectURL(s.fileBlob);
-        html += `<div class="s-card" onclick="viewSt(${s.id})"><div class="sq-ring on"><img src="${s.type === 'image' ? url : profile.dp}" /></div><div class="s-lbl">સ્ટોરી ${i + 1}</div></div>`;
-      });
-      el("stRow").innerHTML = html;
+    function openUpload() {
+      document.getElementById("upload-modal").classList.add("show");
     }
 
-    function viewSt(id) {
-      const s = stories.find(x => x.id === id);
-      if (!s) return;
-      const url = URL.createObjectURL(s.fileBlob);
-      el("stvU").textContent = profile.username;
-      el("stvMedia").innerHTML = s.type === "video"
-        ? `<video src="${url}" autoplay controls playsinline style="max-width:100%;max-height:100%;"></video>`
-        : `<img src="${url}" style="max-width:100%;max-height:100%;object-fit:contain;" />`;
-      el("stvModal").classList.remove("hidden");
+    function closeUpload() {
+      document.getElementById("upload-modal").classList.remove("show");
+      document.getElementById("video-file").value = "";
+      document.getElementById("video-caption").value = "";
     }
-    function closeSt() { el("stvModal").classList.add("hidden"); el("stvMedia").innerHTML = ""; }
 
-    function renderHome() {
-      if (!posts.length) {
-        el("feedBox").innerHTML = `<div class="post" style="padding:26px;text-align:center;color:var(--mut);">હજુ સુધી કોઈ પોસ્ટ નથી.<br>નીચેના <b>➕</b> બટન પર ટચ કરીને તમારો પહેલો ફોટો અથવા વીડિયો અપલોડ કરો!</div>`;
+    function uploadVideo() {
+      const fileInput = document.getElementById("video-file");
+      const caption = document.getElementById("video-caption").value.trim() || "N-gram Reel";
+      const file = fileInput.files[0];
+
+      if (!file) {
+        alert("પહેલા કોઈ વીડિયો પસંદ કરો!");
         return;
       }
-      el("feedBox").innerHTML = posts.map(p => {
-        const url = URL.createObjectURL(p.fileBlob);
-        const media = p.type === "video" ? `<video src="${url}" controls playsinline class="filter-${p.filter}"></video>` : `<img src="${url}" class="filter-${p.filter}" />`;
-        return `<div class="post"><div class="p-head"><div class="p-user" onclick="goPage('profile')"><img src="${profile.dp}" /><div><b>${profile.username}</b><div style="font-size:11px;color:var(--mut);">${p.createdAt}</div></div></div><button class="pill" style="font-size:12px;" onclick="delPost(${p.id})">🗑️</button></div><div class="p-media">${media}${p.overlay ? `<div class="p-ov">${p.overlay}</div>` : ""}</div><div class="p-foot"><div class="act-bar"><div style="display:flex;gap:8px;"><button class="act-chip" onclick="togLike(${p.id})">${p.liked ? "❤️" : "🤍"} ${p.likes}</button><button class="act-chip" onclick="openCmt(${p.id})">💬 ${(p.comments || []).length}</button></div><button class="act-chip" onclick="togSave(${p.id})">${p.saved ? "🔖 Saved" : "🔖"}</button></div>${p.caption ? `<div style="font-size:14px;"><b>${profile.username}</b> ${p.caption}</div>` : ""}</div></div>`;
-      }).join("");
+
+      const newVideo = {
+        id: Date.now(),
+        blob: file,
+        caption: caption,
+        user: "@ngram",
+        likes: 0,
+        liked: false,
+        comments: 0
+      };
+
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).add(newVideo);
+      tx.oncomplete = () => {
+        closeUpload();
+        loadVideos();
+        switchTab("reels", document.querySelector('[data-tab="reels"]'));
+      };
+    }
+
+    function toggleLike(id, btn) {
+      const item = videos.find(v => v.id === id);
+      if (!item) return;
+      item.liked = !item.liked;
+      item.likes += item.liked ? 1 : -1;
+
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).put(item);
+
+      btn.classList.toggle("liked", item.liked);
+      btn.querySelector(".like-count").textContent = item.likes;
+    }
+
+    function deleteVideo(id) {
+      if (!confirm("શું તમે આ વીડિયો ડિલીટ કરવા માંગો છો?")) return;
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).delete(id);
+      tx.oncomplete = () => loadVideos();
+    }
+
+    function toggleSound(videoEl, toastEl) {
+      videoEl.muted = !videoEl.muted;
+      if (videoEl.paused) videoEl.play().catch(() => {});
+      toastEl.textContent = videoEl.muted ? "🔇 અવાજ બંધ" : "🔊 અવાજ ચાલુ";
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 900);
     }
 
     function renderReels() {
-      const vids = posts.filter(p => p.type === "video");
-      if (!vids.length) { el("reelsBox").innerHTML = `<div class="reel-slide" style="color:var(--mut);text-align:center;padding:24px;">હજુ કોઈ વીડિયો (N-Clip) નથી.<br>➕ દબાવીને વીડિયો અપલોડ કરો.</div>`; return; }
-      el("reelsBox").innerHTML = vids.map(p => {
-        const url = URL.createObjectURL(p.fileBlob);
-        return `<div class="reel-slide"><video src="${url}" controls loop playsinline class="filter-${p.filter}"></video><div class="reel-right-actions"><div><button class="reel-act-btn" onclick="togLike(${p.id})">${p.liked ? "❤️" : "🤍"}</button><div class="reel-act-lbl">${p.likes}</div></div><div><button class="reel-act-btn" onclick="openCmt(${p.id})">💬</button><div class="reel-act-lbl">${(p.comments || []).length}</div></div><div><button class="reel-act-btn" onclick="togSave(${p.id})">🔖</button></div></div><div class="reel-bottom-info"><b>@${profile.username}</b><div style="font-size:13px;margin-top:4px;">${p.caption || p.overlay || ""}</div></div></div>`;
-      }).join("");
+      const feed = document.getElementById("reels-feed");
+      feed.innerHTML = "";
+
+      if (videos.length === 0) {
+        feed.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:48px;">🎬</div>
+            <div style="font-size:17px; color:#fff; font-weight:700;">હજુ કોઈ વીડિયો નથી</div>
+            <div style="font-size:13px;">નીચેના પ્લસ (+) બટન પર ટચ કરીને તમારો પહેલો વીડિયો અપલોડ કરો.</div>
+            <button class="empty-btn" onclick="openUpload()">વીડિયો અપલોડ કરો</button>
+          </div>`;
+        return;
+      }
+
+      videos.forEach(v => {
+        const url = URL.createObjectURL(v.blob);
+        const card = document.createElement("div");
+        card.className = "reel-card";
+        card.innerHTML = `
+          <video class="reel-video" src="${url}" autoplay loop muted playsinline></video>
+          <div class="sound-toast"></div>
+          <div class="reel-info">
+            <div class="reel-user">${v.user}</div>
+            <div class="reel-caption">${v.caption}</div>
+            <div class="reel-audio">♪ ઓરિજિનલ ઓડિયો · N-gram</div>
+          </div>
+          <div class="reel-actions">
+            <div class="action-avatar">N</div>
+            <button class="action-btn ${v.liked ? 'liked' : ''}" onclick="toggleLike(${v.id}, this)">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="${v.liked ? '#ff2d55' : 'none'}" stroke="#fff" stroke-width="2">
+                <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>
+              </svg>
+              <span class="like-count">${v.likes}</span>
+            </button>
+            <button class="action-btn" onclick="alert('કોમેન્ટ ફીચર જલ્દી આવશે!')">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+              </svg>
+              <span>${v.comments}</span>
+            </button>
+            <button class="action-btn" onclick="navigator.share ? navigator.share({title:'N-gram', url: location.href}) : alert('લિંક કોપી કરો: ' + location.href)">
+              <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+              <span>શેર</span>
+            </button>
+          </div>`;
+
+        const videoEl = card.querySelector(".reel-video");
+        const toastEl = card.querySelector(".sound-toast");
+        videoEl.addEventListener("click", () => toggleSound(videoEl, toastEl));
+        feed.appendChild(card);
+      });
+    }
+
+    function renderSearch() {
+      const q = document.getElementById("search-input").value.toLowerCase();
+      const box = document.getElementById("search-results");
+      box.innerHTML = "";
+      videos.filter(v => v.caption.toLowerCase().includes(q)).forEach(v => {
+        const url = URL.createObjectURL(v.blob);
+        box.innerHTML += `<div class="grid-item"><video src="${url}" muted playsinline></video></div>`;
+      });
+    }
+
+    function renderAdmin() {
+      document.getElementById("admin-count").textContent = videos.length;
+      const list = document.getElementById("admin-list");
+      list.innerHTML = "";
+      videos.forEach(v => {
+        list.innerHTML += `
+          <div class="admin-card">
+            <div style="font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${v.caption}</div>
+            <button class="del-btn" onclick="deleteVideo(${v.id})">ડિલીટ</button>
+          </div>`;
+      });
     }
 
     function renderProfile() {
-      el("myU").textContent = profile.username; el("myN").textContent = profile.name; el("myB").textContent = profile.bio; el("myDp").src = profile.dp; el("cntP").textContent = posts.length;
-      let list = curTab === "reels" ? posts.filter(p => p.type === "video") : curTab === "saved" ? posts.filter(p => p.saved) : posts;
-      el("myGrid").innerHTML = list.length ? list.map(p => `<div class="cell" onclick="goPage('${p.type === 'video' ? 'reels' : 'home'}')">${p.type === "video" ? `<video src="${URL.createObjectURL(p.fileBlob)}"></video><span class="badge">🎬</span>` : `<img src="${URL.createObjectURL(p.fileBlob)}" />`}</div>`).join("") : `<div style="grid-column:span 3;text-align:center;color:var(--mut);padding:20px;">કોઈ પોસ્ટ નથી.</div>`;
+      document.getElementById("profile-count").textContent = videos.length;
+      const grid = document.getElementById("profile-grid");
+      grid.innerHTML = "";
+      videos.forEach(v => {
+        const url = URL.createObjectURL(v.blob);
+        grid.innerHTML += `<div class="grid-item"><video src="${url}" muted playsinline></video></div>`;
+      });
     }
 
-    function renderSrch() {
-      const q = (el("srchInp").value || "").toLowerCase();
-      el("expGrid").innerHTML = posts.filter(p => (p.caption || "").toLowerCase().includes(q) || (p.overlay || "").toLowerCase().includes(q)).map(p => `<div class="cell" onclick="goPage('home')">${p.type === "video" ? `<video src="${URL.createObjectURL(p.fileBlob)}"></video><span class="badge">🎬</span>` : `<img src="${URL.createObjectURL(p.fileBlob)}" />`}</div>`).join("");
+    function renderAll() {
+      renderReels();
+      renderSearch();
+      renderAdmin();
+      renderProfile();
     }
 
-    function setTab(t, btn) { curTab = t; btn.parentElement.querySelectorAll(".tab").forEach(x => x.classList.remove("active")); btn.classList.add("active"); renderProfile(); }
-    function updatePost(id, fn) { const p = posts.find(x => x.id === id); if (!p || !db) return; fn(p); db.transaction("posts", "readwrite").objectStore("posts").put(p).onsuccess = loadAll; }
-    function togLike(id) { updatePost(id, p => { p.liked = !p.liked; p.likes += p.liked ? 1 : -1; }); }
-    function togSave(id) { updatePost(id, p => { p.saved = !p.saved; }); }
-    function delPost(id) { if (!confirm("આ પોસ્ટ ડિલીટ કરવી છે?")) return; db.transaction("posts", "readwrite").objectStore("posts").delete(id).onsuccess = loadAll; }
-
-    function openCmt(id) {
-      curCmtPostId = id; const p = posts.find(x => x.id === id);
-      el("cmtList").innerHTML = (p.comments || []).map(c => `<div style="padding:8px 0;border-bottom:1px solid var(--bdr);"><b>${profile.username}</b> ${c}</div>`).join("") || "<div style='color:var(--mut);'>પહેલી કોમેન્ટ કરો!</div>";
-      el("cmtModal").classList.remove("hidden");
-    }
-    function addCmt() {
-      const txt = el("cmtInp").value.trim(); if (!txt || !curCmtPostId) return;
-      el("cmtInp").value = ""; updatePost(curCmtPostId, p => { p.comments = p.comments || []; p.comments.push(txt); });
-      setTimeout(() => openCmt(curCmtPostId), 100);
+    function switchTab(tab, el) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById("page-" + tab).classList.add("active");
+      document.querySelectorAll(".ngram-nav-item").forEach(n => n.classList.remove("active"));
+      if (el) el.classList.add("active");
     }
 
-    function openEdit() { el("edU").value = profile.username; el("edN").value = profile.name; el("edB").value = profile.bio; el("editModal").classList.remove("hidden"); }
-    function saveProfile() {
-      profile.username = el("edU").value.trim() || "ngram_official"; profile.name = el("edN").value.trim() || "N-gram Official"; profile.bio = el("edB").value.trim();
-      localStorage.setItem("ngram_profile", JSON.stringify(profile)); el("editModal").classList.add("hidden"); loadAll();
-    }
-    el("dpInp").addEventListener("change", e => {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader(); r.onload = () => { profile.dp = r.result; localStorage.setItem("ngram_profile", JSON.stringify(profile)); loadAll(); }; r.readAsDataURL(f);
-    });
-
-    window.addEventListener("DOMContentLoaded", initDB);
+    initDB();
   </script>
 </body>
 </html>
