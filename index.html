@@ -773,7 +773,10 @@ window.uploadVideo = async function() {
     console.error("Upload error:", error);
     alert("અપલોડ કરવામાં ભૂલ આવી: " + error.message);
   }
-};
+};const uploadBtn = document.querySelector('#upload-modal .btn-upload');
+if (uploadBtn) {
+  uploadBtn.onclick = window.uploadVideo;
+}
 </script>
 </body>
 </html>
