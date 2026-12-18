@@ -716,7 +716,64 @@
   window.db = getFirestore(app);
   window.storage = getStorage(app);
 
-  console.log("✅ N-gram Firebase સાથે સફળતાપૂર્વક જોડાઈ ગયું છે!");
+  console.log("✅ N-gram Firebase સાથે સફળતાપૂર્વક જોડાઈ ગયું છે!");// Cloudinary સેટિંગ્સ
+const CLOUDINARY_CLOUD_NAME = "vpftmmpb";
+const CLOUDINARY_UPLOAD_PRESET = "ngram_upload";
+
+window.uploadVideo = async function() {
+  const fileInput = document.querySelector('#upload-modal input[type="file"]');
+  const captionInput = document.querySelector('#upload-modal input[type="text"]');
+  const file = fileInput ? fileInput.files[0] : null;
+  const caption = captionInput ? captionInput.value.trim() : "";
+
+  if (!file) {
+    alert("મહેરબાની કરીને પહેલા કોઈ વીડિયો પસંદ કરો!");
+    return;
+  }
+
+  try {
+    alert("વીડિયો અપલોડ થઈ રહ્યો છે, થોડી રાહ જુઓ...");
+
+    // 1. Cloudinary પર વીડિયો અપલોડ કરો
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+    const response = await fetch(
+      `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`,
+      {
+        method: "POST",
+        body: formData
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.secure_url) {
+      throw new Error(data.error?.message || "Cloudinary અપલોડમાં ભૂલ આવી.");
+    }
+
+    const videoUrl = data.secure_url;
+
+    // 2. વીડિયોની લિંક Firebase Firestore માં 'reels' કલેક્શનમાં સેવ કરો
+    await addDoc(collection(window.db, "reels"), {
+      videoUrl: videoUrl,
+      caption: caption,
+      likes: 0,
+      likedBy: [],
+      comments: [],
+      createdAt: serverTimestamp()
+    });
+
+    alert("✅ વીડિયો સફળતાપૂર્વક અપલોડ થઈ ગયો!");
+    if (fileInput) fileInput.value = "";
+    if (captionInput) captionInput.value = "";
+
+  } catch (error) {
+    console.error("Upload error:", error);
+    alert("અપલોડ કરવામાં ભૂલ આવી: " + error.message);
+  }
+};
 </script>
 </body>
 </html>
