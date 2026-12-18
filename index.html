@@ -546,34 +546,7 @@
       document.getElementById("video-caption").value = "";
     }
 
-    function uploadVideo() {
-      const fileInput = document.getElementById("video-file");
-      const caption = document.getElementById("video-caption").value.trim() || "N-gram Reel";
-      const file = fileInput.files[0];
 
-      if (!file) {
-        alert("પહેલા કોઈ વીડિયો પસંદ કરો!");
-        return;
-      }
-
-      const newVideo = {
-        id: Date.now(),
-        blob: file,
-        caption: caption,
-        user: "@ngram",
-        likes: 0,
-        liked: false,
-        comments: 0
-      };
-
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).add(newVideo);
-      tx.oncomplete = () => {
-        closeUpload();
-        loadVideos();
-        switchTab("reels", document.querySelector('[data-tab="reels"]'));
-      };
-    }
 
     function toggleLike(id, btn) {
       const item = videos.find(v => v.id === id);
@@ -708,7 +681,19 @@
     }
 
     initDB();
-  </script><!-- Firebase Connection Code (N-gram) -->
+  function uploadVideo() {
+  const fileInput = document.getElementById("video-input"); // તારું જૂનું ID જે હોય તે જ રાખજે
+  const caption = document.getElementById("video-caption").value; // તારું જૂનું ID જે હોય તે જ રાખજે
+  const file = fileInput.files[0];
+
+  if (!file) {
+    alert("પહેલા કોઈ વીડિયો પસંદ કરો!");
+    return;
+  }
+
+  alert("વીડિયો અપલોડ થઈ રહ્યો છે, થોડી રાહ જુઓ...");
+  window.uploadToFirebase(file, caption);
+  }</script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
