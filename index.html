@@ -716,7 +716,8 @@
   window.db = getFirestore(app);
   window.storage = getStorage(app);
 
-  console.log("✅ N-gram Firebase સાથે સફળતાપૂર્વક જોડાઈ ગયું છે!");// Cloudinary સેટિંગ્સ
+  console.log("✅ N-gram Firebase સાથે સફળતાપૂર્વક જોડાઈ ગયું છે!");// Cloudinary સેટિંગ્સ-
+  import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 const CLOUDINARY_CLOUD_NAME = "vpftmmpb";
 const CLOUDINARY_UPLOAD_PRESET = "ngram_upload";
 
