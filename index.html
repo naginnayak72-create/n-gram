@@ -708,7 +708,31 @@
     }
 
     initDB();
-  </script>
+  </script><!-- Firebase Connection Code (N-gram) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getStorage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCB150EnBwgIo5k7XiSd5r17yF8ftAY_GA",
+    authDomain: "n-gram-3d7cf.firebaseapp.com",
+    projectId: "n-gram-3d7cf",
+    storageBucket: "n-gram-3d7cf.firebasestorage.app",
+    messagingSenderId: "1046902292846",
+    appId: "1:1046902292846:web:f8c0634975aebd0c50017f",
+    measurementId: "G-7PRR2GY6K2"
+  };
+
+  // Firebase ચાલુ કરો
+  const app = initializeApp(firebaseConfig);
+  window.auth = getAuth(app);
+  window.db = getFirestore(app);
+  window.storage = getStorage(app);
+
+  console.log("✅ N-gram Firebase સાથે સફળતાપૂર્વક જોડાઈ ગયું છે!");
+</script>
 </body>
 </html>
 <!-- N-gram Extra Features Add-on (માલિક પેનલ લૉક, રેકોર્ડિંગ ઇફેક્ટ્સ, પિન/વાયરલ/સસ્પેન્ડ, સોંગ) -->
