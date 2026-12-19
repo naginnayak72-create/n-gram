@@ -791,6 +791,7 @@
         // 2. Firebase Firestore માં સેવ કરો (એટલે બધાને દેખાશે)
         await addDoc(collection(window.db, "videos"), {
           user: window.currentNgramUser ? "@" + window.currentNgramUser.email.split("@")[0] : "@user",
+          uid: window.currentNgramUser ? window.currentNgramUser.uid : "",
           caption: caption,
           videoUrl: videoUrl,
           likes: 0,
