@@ -808,5 +808,30 @@
       }
     };
  </script>
+</body><!-- સ્વાઈપ કરતાં જૂનો વીડિયો બંધ અને મ્યુટ કરવા માટે -->
+  <script>
+    (function() {
+      const reelObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const video = entry.target;
+          if (entry.isIntersecting) {
+            video.play().catch(() => {});
+          } else {
+            video.pause();
+            video.muted = true;
+          }
+        });
+      }, { threshold: 0.6 });
+
+      const feed = document.getElementById("reels-feed");
+      if (feed) {
+        const watchVideos = () => {
+          feed.querySelectorAll(".reel-video").forEach(v => reelObserver.observe(v));
+        };
+        watchVideos();
+        new MutationObserver(watchVideos).observe(feed, { childList: true });
+      }
+    })();
+  </script>
 </body>
 </html>
