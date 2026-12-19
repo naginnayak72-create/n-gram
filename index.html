@@ -681,19 +681,7 @@
     }
 
     initDB();
-  function uploadVideo() {
-  const fileInput = document.getElementById("video-input"); // તારું જૂનું ID જે હોય તે જ રાખજે
-  const caption = document.getElementById("video-caption").value; // તારું જૂનું ID જે હોય તે જ રાખજે
-  const file = fileInput.files[0];
-
-  if (!file) {
-    alert("પહેલા કોઈ વીડિયો પસંદ કરો!");
-    return;
-  }
-
-  alert("વીડિયો અપલોડ થઈ રહ્યો છે, થોડી રાહ જુઓ...");
-  window.uploadToFirebase(file, caption);
-  }</script>
+</script>  
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
