@@ -844,5 +844,53 @@
       }
     })();
   </script>
+  <!-- પ્રાઈવેટ માલિક પેનલ (PIN: N111) -->
+<div id="private-owner-panel" style="display:none; position:fixed; bottom:70px; right:15px; z-index:9999; background:#111; color:#fff; border:1px solid #444; border-radius:12px; padding:12px; width:220px; box-shadow:0 4px 15px rgba(0,0,0,0.6); font-family:sans-serif;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <b style="font-size:14px; color:#00e676;">👑 માલિક પેનલ</b>
+    <button onclick="lockOwnerPanel()" style="background:#333; color:#fff; border:none; border-radius:6px; padding:3px 8px; cursor:pointer; font-size:12px;">લોક</button>
+  </div>
+  <button onclick="alert('પિન કરવાનો ફીચર અહીં જોડાશે')" style="width:100%; margin-bottom:6px; padding:8px; background:#222; color:#fff; border:1px solid #555; border-radius:8px; text-align:left; cursor:pointer;">📌 વીડિયો પિન કરો</button>
+  <button onclick="alert('વાયરલ કરવાનો ફીચર અહીં જોડાશે')" style="width:100%; margin-bottom:6px; padding:8px; background:#222; color:#fff; border:1px solid #555; border-radius:8px; text-align:left; cursor:pointer;">🔥 વીડિયો વાયરલ કરો</button>
+  <button onclick="alert('આઈડી સસ્પેન્ડ કરવાનો ફીચર અહીં જોડાશે')" style="width:100%; padding:8px; background:#3b1111; color:#ff6b6b; border:1px solid #ff4444; border-radius:8px; text-align:left; cursor:pointer;">🚫 આઈડી સસ્પેન્ડ કરો</button>
+</div>
+
+<script>
+  (function() {
+    const SECRET_PIN = "N111";
+    const panel = document.getElementById("private-owner-panel");
+
+    if (localStorage.getItem("ngram_owner_unlocked") === "yes") {
+      panel.style.display = "block";
+    }
+
+    window.lockOwnerPanel = function() {
+      localStorage.removeItem("ngram_owner_unlocked");
+      panel.style.display = "none";
+    };
+
+    let tapCount = 0;
+    let tapTimer = null;
+
+    const secretArea = document.createElement("div");
+    secretArea.style.cssText = "position:fixed; top:0; left:0; width:70px; height:70px; z-index:9998;";
+    document.body.appendChild(secretArea);
+
+    secretArea.addEventListener("click", () => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1200);
+
+      if (tapCount === 5) {
+        tapCount = 0;
+        const entered = prompt("માલિક PIN નાખો:");
+        if (entered === SECRET_PIN) {
+          localStorage.setItem("ngram_owner_unlocked", "yes");
+          panel.style.display = "block";
+        }
+      }
+    });
+  })();
+</script>
 </body>
 </html>
