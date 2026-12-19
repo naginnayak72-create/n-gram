@@ -808,13 +808,24 @@
       }
     };
  </script>
-</body><!-- સ્વાઈપ કરતાં જૂનો વીડિયો બંધ અને મ્યુટ કરવા માટે -->
+</body>
+ <!-- એક વાર ટચ કર્યા પછી બધા વીડિયો આપોઆપ અવાજ સાથે વાગશે -->
   <script>
     (function() {
+      let soundUnlocked = false;
+
+      // યુઝર પહેલી વાર કોઈ પણ વીડિયો પર ટચ કરે ત્યારે અવાજ અનલોક થાય
+      document.addEventListener("click", (e) => {
+        if (e.target.classList.contains("reel-video")) {
+          soundUnlocked = !e.target.muted;
+        }
+      });
+
       const reelObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
           const video = entry.target;
           if (entry.isIntersecting) {
+            video.muted = !soundUnlocked;
             video.play().catch(() => {});
           } else {
             video.pause();
