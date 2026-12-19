@@ -1013,6 +1013,36 @@
       });
     };
   })();
+  // બધા જ ફાઈલ અપલોડ ઇનપુટમાં ફોટો અને વીડિયો બંને ચાલુ કરો + સોંગ મેનુ ખોલો
+(function() {
+  function enablePhotoAndVideo() {
+    document.querySelectorAll('input[type="file"]').forEach(function(input) {
+      // જો એ ઓડિયો અપલોડ ન હોય, તો ફોટો અને વીડિયો બંને મંજૂર કરો
+      if (!input.accept || !input.accept.includes("audio")) {
+        input.setAttribute("accept", "image/*,video/*");
+      }
+    });
+  }
+
+  // પેજ લોડ થતા જ ચાલુ કરો
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", enablePhotoAndVideo);
+  } else {
+    enablePhotoAndVideo();
+  }
+
+  // ફોટો કે વીડિયો પસંદ થતા જ આપોઆપ સોંગ મેનુ લિસ્ટ ખોલો
+  document.addEventListener("change", function(e) {
+    if (e.target && e.target.type === "file") {
+      // ઓડિયો ફાઈલ પસંદ કરી હોય તો મેનુ ફરી ન ખોલો
+      if (e.target.accept && e.target.accept.includes("audio")) return;
+
+      if (typeof window.openNgramMusicSheet === "function") {
+        window.openNgramMusicSheet();
+      }
+    }
+  });
+})();
 </script>
 </body>
 </html>
