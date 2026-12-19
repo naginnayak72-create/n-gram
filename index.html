@@ -705,10 +705,10 @@
   </script>
 
   <!-- Firebase + Cloudinary અપલોડ મોડ્યુલ -->
-  <script type="module">
+ <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { getStorage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
     const firebaseConfig = {
@@ -726,7 +726,31 @@
     window.db = getFirestore(app);
     window.storage = getStorage(app);
 
-    console.log("✅ N-gram Firebase ચાલુ થઈ ગયું!");
+    // બધા લોકોને Firebase માંથી લાઈવ વીડિયો બતાવો
+    const videosQuery = query(collection(window.db, "videos"), orderBy("createdAt", "desc"));
+    onSnapshot(videosQuery, (snapshot) => {
+      const cloudVideos = [];
+      snapshot.forEach((doc) => {
+        const data = doc.data();
+        if (data.videoUrl) {
+          cloudVideos.push({
+            id: doc.id,
+            user: data.user || "@ngram",
+            caption: data.caption || "",
+            videoUrl: data.videoUrl,
+            likes: data.likes || 0,
+            comments: data.comments || 0,
+            liked: false
+          });
+        }
+      });
+      if (cloudVideos.length > 0) {
+        videos = cloudVideos;
+        renderAll();
+      }
+    }, (err) => {
+      console.error("Firestore read error:", err);
+    });
 
     const CLOUDINARY_CLOUD_NAME = "vpftmmpb";
     const CLOUDINARY_UPLOAD_PRESET = "ngram_upload";
@@ -764,7 +788,7 @@
 
         const videoUrl = data.secure_url;
 
-        // 2. Firebase Firestore માં સેવ કરો
+        // 2. Firebase Firestore માં સેવ કરો (એટલે બધાને દેખાશે)
         await addDoc(collection(window.db, "videos"), {
           user: "@ngram",
           caption: caption,
@@ -772,18 +796,6 @@
           likes: 0,
           comments: 0,
           createdAt: serverTimestamp()
-        });
-
-        // 3. એપમાં તરત દેખાય તે માટે લોકલ IndexedDB માં પણ સેવ કરો
-        saveVideoLocally({
-          id: Date.now(),
-          user: "@ngram",
-          caption: caption,
-          videoUrl: videoUrl,
-          blob: file,
-          likes: 0,
-          comments: 0,
-          liked: false
         });
 
         alert("🎉 વીડિયો સફળતાપૂર્વક અપલોડ થઈ ગયો!");
@@ -795,6 +807,6 @@
         submitBtn.textContent = "અપલોડ કરો";
       }
     };
-  </script>
+ </script>
 </body>
 </html>
