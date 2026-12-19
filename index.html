@@ -1172,6 +1172,27 @@
       logoutBtn.style.display = "none";
     }
   });
+  // === ત્રણ ડોટ (⋮) અને Delete બટનનું ફંક્શન ===
+window.toggleDeleteMenu = function(btn) {
+    const menu = btn.nextElementSibling;
+    document.querySelectorAll('.ngram-delete-menu').forEach(m => {
+        if (m !== menu) m.style.display = 'none';
+    });
+    menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+};
+
+window.deleteNgramVideo = async function(docId) {
+    if (!confirm("શું તમે આ વીડિયો કાયમ માટે ડિલીટ કરવા માંગો છો?")) return;
+    try {
+        // Firebase Firestore માંથી વીડિયો ડિલીટ કરો
+        const { deleteDoc, doc } = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js");
+        await deleteDoc(doc(window.db, "videos", docId));
+        alert("વીડિયો સફળતાપૂર્વક ડિલીટ થઈ ગયો!");
+    } catch (err) {
+        console.error("Delete Error:", err);
+        alert("ડિલીટ કરવામાં ભૂલ આવી: " + err.message);
+    }
+};
 </script>
 </body>
 </html>
