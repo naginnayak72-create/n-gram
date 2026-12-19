@@ -1043,6 +1043,133 @@
     }
   });
 })();
+  <!-- N-gram Login / Signup (Firebase Authentication) -->
+<div id="ngram-auth-overlay" style="display:none; position:fixed; inset:0; background:#0b0b0f; z-index:999999; align-items:center; justify-content:center; padding:20px; font-family:system-ui, -apple-system, sans-serif; color:#fff;">
+  <div style="width:100%; max-width:360px; background:#16161e; border:1px solid #2b2b38; border-radius:18px; padding:26px 22px; box-shadow:0 12px 40px rgba(0,0,0,0.6); text-align:center;">
+    <h1 style="margin:0 0 6px; font-size:28px; background:linear-gradient(90deg,#ff3cac,#784ba0,#2b86c5); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">N-gram</h1>
+    <p id="ngram-auth-subtitle" style="margin:0 0 18px; font-size:13px; color:#a0a0b5;">તમારા એકાઉન્ટમાં લોગિન કરો</p>
+
+    <input id="ngram-auth-email" type="email" placeholder="ઈમેઈલ (Email)" style="width:100%; box-sizing:border-box; padding:12px 14px; margin-bottom:10px; border-radius:10px; border:1px solid #323244; background:#0f0f16; color:#fff; font-size:14px; outline:none;">
+    <input id="ngram-auth-password" type="password" placeholder="પાસવર્ડ (ઓછામાં ઓછા 6 અક્ષર)" style="width:100%; box-sizing:border-box; padding:12px 14px; margin-bottom:14px; border-radius:10px; border:1px solid #323244; background:#0f0f16; color:#fff; font-size:14px; outline:none;">
+
+    <button id="ngram-auth-submit" style="width:100%; padding:12px; border:none; border-radius:10px; background:linear-gradient(90deg,#ff3cac,#784ba0); color:#fff; font-size:15px; font-weight:600; cursor:pointer; margin-bottom:10px;">લોગિન કરો</button>
+
+    <div id="ngram-auth-msg" style="min-height:18px; font-size:12px; color:#ff6b81; margin-bottom:10px;"></div>
+
+    <button id="ngram-auth-toggle" style="background:none; border:none; color:#7aa2ff; font-size:13px; cursor:pointer; text-decoration:underline;">નવું એકાઉન્ટ બનાવો (Sign Up)</button>
+  </div>
+</div>
+
+<!-- લોગઆઉટ બટન (ઉપર જમણી બાજુ) -->
+<button id="ngram-logout-btn" style="display:none; position:fixed; top:12px; right:12px; z-index:99999; background:rgba(22,22,30,0.85); color:#fff; border:1px solid #3a3a4d; border-radius:20px; padding:6px 12px; font-size:12px; cursor:pointer; backdrop-filter:blur(6px);">લોગઆઉટ</button>
+
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth,
+    onAuthStateChanged,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  const ngramAuthConfig = {
+    apiKey: "AIzaSyCB150EnBwgIo5k7XiSd5r17yF8ftAY_GA",
+    authDomain: "n-gram-3d7cf.firebaseapp.com",
+    projectId: "n-gram-3d7cf",
+    storageBucket: "n-gram-3d7cf.firebasestorage.app",
+    messagingSenderId: "1046902292846",
+    appId: "1:1046902292846:web:f8c0634975aebd0c50017f",
+    measurementId: "G-7PRR2GY6K2"
+  };
+
+  // જો Firebase પહેલેથી શરૂ હોય તો એ જ વાપરો, નહીંતર નવું શરૂ કરો
+  const app = getApps().length ? getApps()[0] : initializeApp(ngramAuthConfig);
+  const auth = getAuth(app);
+  window.ngramAuth = auth;
+
+  const overlay = document.getElementById("ngram-auth-overlay");
+  const subtitle = document.getElementById("ngram-auth-subtitle");
+  const emailInput = document.getElementById("ngram-auth-email");
+  const passInput = document.getElementById("ngram-auth-password");
+  const submitBtn = document.getElementById("ngram-auth-submit");
+  const toggleBtn = document.getElementById("ngram-auth-toggle");
+  const msgEl = document.getElementById("ngram-auth-msg");
+  const logoutBtn = document.getElementById("ngram-logout-btn");
+
+  let isSignup = false;
+
+  toggleBtn.addEventListener("click", () => {
+    isSignup = !isSignup;
+    msgEl.textContent = "";
+    if (isSignup) {
+      subtitle.textContent = "નવું N-gram એકાઉન્ટ બનાવો";
+      submitBtn.textContent = "એકાઉન્ટ બનાવો (Sign Up)";
+      toggleBtn.textContent = "પહેલેથી એકાઉન્ટ છે? લોગિન કરો";
+    } else {
+      subtitle.textContent = "તમારા એકાઉન્ટમાં લોગિન કરો";
+      submitBtn.textContent = "લોગિન કરો";
+      toggleBtn.textContent = "નવું એકાઉન્ટ બનાવો (Sign Up)";
+    }
+  });
+
+  submitBtn.addEventListener("click", async () => {
+    const email = emailInput.value.trim();
+    const pass = passInput.value;
+    msgEl.style.color = "#ff6b81";
+
+    if (!email || !pass) {
+      msgEl.textContent = "કૃપા કરીને ઈમેઈલ અને પાસવર્ડ બંને લખો.";
+      return;
+    }
+    if (pass.length < 6) {
+      msgEl.textContent = "પાસવર્ડ ઓછામાં ઓછા 6 અક્ષરનો હોવો જોઈએ.";
+      return;
+    }
+
+    submitBtn.disabled = true;
+    msgEl.textContent = "";
+
+    try {
+      if (isSignup) {
+        await createUserWithEmailAndPassword(auth, email, pass);
+        msgEl.style.color = "#4ade80";
+        msgEl.textContent = "એકાઉન્ટ બની ગયું!";
+      } else {
+        await signInWithEmailAndPassword(auth, email, pass);
+      }
+    } catch (err) {
+      let text = err.message;
+      if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password") {
+        text = "ઈમેઈલ અથવા પાસવર્ડ ખોટો છે.";
+      } else if (err.code === "auth/email-already-in-use") {
+        text = "આ ઈમેઈલથી પહેલેથી એકાઉન્ટ બનેલું છે.";
+      } else if (err.code === "auth/invalid-email") {
+        text = "સાચો ઈમેઈલ નાખો.";
+      } else if (err.code === "auth/operation-not-allowed") {
+        text = "Firebase માં Email/Password લોગિન ચાલુ (Enable) કરો.";
+      }
+      msgEl.textContent = text;
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  logoutBtn.addEventListener("click", async () => {
+    await signOut(auth);
+  });
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      window.currentNgramUser = user;
+      overlay.style.display = "none";
+      logoutBtn.style.display = "block";
+    } else {
+      window.currentNgramUser = null;
+      overlay.style.display = "flex";
+      logoutBtn.style.display = "none";
+    }
+  });
 </script>
 </body>
 </html>
