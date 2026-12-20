@@ -1211,5 +1211,25 @@ window.deleteNgramVideo = async function(docId) {
     }
 };
 </script>
+  <!-- Profile Stats (Posts, Followers, Following) -->
+<div class="profile-stats-box">
+  <div class="stat-item">
+    <strong id="stat-posts">0</strong>
+    <span>Posts</span>
+  </div>
+  <div class="stat-item" onclick="alert('ફોલોઅર્સનું લિસ્ટ અહીં ખુલશે')" style="cursor:pointer;">
+    <strong id="stat-followers">0</strong>
+    <span>Followers</span>
+  </div>
+  <div class="stat-item" onclick="alert('ફોલોઇંગનું લિસ્ટ અહીં ખુલશે')" style="cursor:pointer;">
+    <strong id="stat-following">0</strong>
+    <span>Following</span>
+  </div>
+</div>
+
+<!-- Follow / Unfollow બટન -->
+<div style="margin: 12px 0;">
+  <button id="ngram-follow-btn" class="follow-btn" onclick="toggleNgramFollow()">Follow</button>
+</div>
 </body>
 </html>
