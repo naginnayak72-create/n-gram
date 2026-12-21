@@ -276,7 +276,13 @@
     <div id="upload-modal" class="modal-overlay">
       <div class="modal-box">
         <h3 style="font-size:18px;">નવો વીડિયો અપલોડ કરો</h3>
-        <input type="file" id="video-file" accept="video/*" class="input-field" />
+        <div id="upload-type-bar" style="display:flex; justify-content:space-around; background:rgba(255,255,255,0.08); padding:8px; border-radius:30px; margin:6px 0 10px; font-size:12px; font-weight:700; letter-spacing:0.6px;">
+  <span onclick="selectUploadMode('story', this)" style="padding:6px 12px; border-radius:20px; cursor:pointer; color:#c4b5fd;">STORY</span>
+  <span onclick="selectUploadMode('post', this)" style="padding:6px 12px; border-radius:20px; cursor:pointer; color:#c4b5fd;">POST</span>
+  <span onclick="selectUploadMode('reel', this)" style="padding:6px 12px; border-radius:20px; cursor:pointer; background:var(--accent); color:#fff;">REEL</span>
+  <span onclick="selectUploadMode('live', this)" style="padding:6px 12px; border-radius:20px; cursor:pointer; color:#c4b5fd;">LIVE</span>
+        </div>
+        <input type="file" id="video-file" accept="image/*,video/*" class="input-field" />
         <input type="text" id="video-caption" placeholder="કેપ્શન લખો..." class="input-field" />
         <div class="modal-actions">
           <button class="btn-cancel" onclick="closeUpload()">રદ કરો</button>
@@ -415,7 +421,21 @@
         renderAll();
       };
     }
+let currentUploadMode = 'reel';
 
+function selectUploadMode(mode, el) {
+  currentUploadMode = mode;
+  document.querySelectorAll('#upload-type-bar span').forEach(s => {
+    s.style.background = 'transparent';
+    s.style.color = '#c4b5fd';
+  });
+  el.style.background = 'var(--accent)';
+  el.style.color = '#fff';
+
+  if (mode === 'live') {
+    alert('લાઈવ ફીચર માટે સર્વરની જરૂર પડશે, તે આપણે આગળના સ્ટેપમાં જોડીશું!');
+  }
+}
     function openUpload() { document.getElementById('upload-modal').classList.add('show'); }
     function closeUpload() {
       document.getElementById('upload-modal').classList.remove('show');
@@ -434,6 +454,8 @@
       const newVideo = {
         id: Date.now(),
         blob: fileInput.files[0],
+        mediaType: fileInput.files[0].type.startsWith('image/') ? 'image' : 'video',
+  mode: currentUploadMode,
         caption: caption,
         user: user ? (user.username.startsWith('@') ? user.username : '@' + user.username) : '@ngram',
         likes: 0,
