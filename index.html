@@ -1231,5 +1231,67 @@ window.deleteNgramVideo = async function(docId) {
 <div style="margin: 12px 0;">
   <button id="ngram-follow-btn" class="follow-btn" onclick="toggleNgramFollow()">Follow</button>
 </div>
+  <style>
+.profile-stats-box {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  flex: 1;
+  text-align: center;
+  color: #fff;
+  margin-left: 15px;
+}
+.stat-item {
+  display: flex;
+  flex-direction: column;
+}
+.stat-item strong {
+  font-size: 18px;
+  font-weight: bold;
+}
+.stat-item span {
+  font-size: 12px;
+  color: #aaa;
+}
+.follow-btn {
+  width: 100%;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  background-color: #0095f6;
+  color: #fff;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+}
+.follow-btn.following {
+  background-color: #363636;
+  color: #fff;
+}
+</style>
+
+<script>
+let isFollowingUser = false;
+let currentFollowersCount = 0;
+
+window.toggleNgramFollow = function() {
+  const btn = document.getElementById("ngram-follow-btn");
+  const countEl = document.getElementById("stat-followers");
+
+  isFollowingUser = !isFollowingUser;
+
+  if (isFollowingUser) {
+    btn.innerText = "Following";
+    btn.classList.add("following");
+    currentFollowersCount++;
+  } else {
+    btn.innerText = "Follow";
+    btn.classList.remove("following");
+    currentFollowersCount = Math.max(0, currentFollowersCount - 1);
+  }
+
+  countEl.innerText = currentFollowersCount;
+};
+</script>
 </body>
 </html>
