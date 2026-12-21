@@ -6,6 +6,7 @@
   <title>N-gram</title>
   <style>
     * {
+      
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -20,6 +21,7 @@
       --text-main: #ffffff;
       --text-sub: #c4b5fd;
     }
+    
     body {
       background: radial-gradient(circle at top right, #2e1065, #090412 60%);
       color: var(--text-main);
@@ -51,6 +53,7 @@
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
       text-align: center;
     }
+    
     .auth-logo-box {
       width: 64px;
       height: 64px;
@@ -64,6 +67,7 @@
       font-weight: 900;
       box-shadow: 0 0 28px rgba(217, 70, 239, 0.55);
     }
+    
     .auth-title { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
     .auth-sub { font-size: 13px; color: var(--text-sub); margin-bottom: 24px; }
     .input-field {
@@ -77,6 +81,7 @@
       font-size: 15px;
       outline: none;
     }
+    
     .input-field:focus { border-color: #d946ef; box-shadow: 0 0 12px rgba(217, 70, 239, 0.35); }
     .input-field::placeholder { color: #a78bfa; }
     .btn-gradient {
@@ -90,6 +95,7 @@
       font-weight: 700;
       cursor: pointer;
     }
+    
     .auth-switch { margin-top: 18px; font-size: 13px; color: var(--text-sub); }
     .auth-switch button {
       background: none;
@@ -99,6 +105,7 @@
       cursor: pointer;
       text-decoration: underline;
     }
+    
     #auth-msg { margin-top: 10px; font-size: 13px; min-height: 18px; color: #4ade80; }
     /* મુખ્ય એપ */
     #app-container { height: 100dvh; width: 100vw; position: relative; }
@@ -117,6 +124,7 @@
       display: flex; align-items: center; justify-content: center;
       font-weight: 900; font-size: 18px;
     }
+    
     .brand-name { font-size: 20px; font-weight: 800; }
     .logout-mini {
       background: rgba(255, 255, 255, 0.1);
@@ -133,6 +141,7 @@
       scroll-snap-align: start; background: #05020a;
       display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
+    
     .reel-video { width: 100%; height: 100%; object-fit: cover; }
     .sound-toast {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
@@ -144,6 +153,7 @@
       position: absolute; right: 12px; bottom: 24px;
       display: flex; flex-direction: column; align-items: center; gap: 16px; z-index: 20;
     }
+    
     .action-btn {
       display: flex; flex-direction: column; align-items: center; gap: 4px;
       background: rgba(15, 6, 30, 0.55); border: 1px solid rgba(255, 255, 255, 0.14);
