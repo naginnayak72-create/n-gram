@@ -555,6 +555,23 @@
 
     checkLogin();
   </script>
+  <script>
+  function loginUser() {
+    var inp = document.getElementById('login-username');
+    var name = inp ? inp.value.trim() : '';
+    if (!name) {
+      alert('કૃપા કરીને તમારું યુઝરનેમ (આઈડી) લખો.');
+      return;
+    }
+    localStorage.setItem('ngram_user', name);
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-screen').style.display = 'block';
+    var pName = document.getElementById('profile-name');
+    var pLet = document.getElementById('profile-letter');
+    if (pName) pName.textContent = name;
+    if (pLet) pLet.textContent = name.charAt(0).toUpperCase();
+  }
+  </script>
 </body>
 </html>    
 
