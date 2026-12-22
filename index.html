@@ -1,1 +1,560 @@
+<!-- ==================== ભાગ નંબર 1: ડિઝાઇન (CSS - 1) ==================== -->
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>N-gram</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff;
+      --accent: linear-gradient(135deg, #0ea5e9, #10b981);
+      --brand: #0284c7; --text: #0f172a;
+      --muted: #64748b; --border: #e2e8f0;
+      --nav-bg: rgba(255, 255, 255, 0.96);
+    }
+    body.dark {
+      --bg: #0b1120; --card: #111827;
+      --text: #f1f5f9; --muted: #94a3b8;
+      --border: #1e293b; --nav-bg: rgba(17, 24, 39, 0.96);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px; transition: 0.2s; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; background: var(--nav-bg);
+      backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+    }
+    .logo { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 900; color: var(--brand); }
+    .logo-badge {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: var(--accent); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 900;
+    }
+    .header-actions { display: flex; gap: 6px; align-items: center; }
+    .btn-small {
+      background: rgba(14, 165, 233, 0.12); color: var(--text);
+      border: 1px solid var(--border); padding: 6px 10px;
+      border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-follow {
+      background: var(--accent); color: #fff; border: none;
+      padding: 6px 14px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-follow.following {
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+    }
+    #login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .panel-box {
+      width: 100%; max-width: 440px; background: var(--card);
+      border-radius: 18px; padding: 18px; border: 1px solid var(--border); margin: 12px auto;
+    }
+    .input-field {
+      width: 100%; padding: 11px 12px; margin: 6px 0 10px;
+      border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 14px; outline: none;
+    }
+    .btn-gradient {
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
+      background: var(--accent); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .btn-cancel {
+      width: 100%; padding: 12px; border: 1px solid var(--border);
+      border-radius: 12px; background: transparent; color: var(--text); font-weight: 600; font-size: 14px; cursor: pointer;
+    }
+    .page { display: none; max-width: 480px; margin: 0 auto; padding: 10px; }
+    .page.active { display: block; }
+    .stories-bar { display: flex; gap: 10px; overflow-x: auto; padding: 8px 4px 12px; scrollbar-width: none; }
+    .stories-bar::-webkit-scrollbar { display: none; }
+    .story-item { text-align: center; cursor: pointer; flex-shrink: 0; width: 68px; }
+    .story-ring {
+      width: 60px; height: 60px; border-radius: 18px; /* બહારથી ગોળાકાર ચોરસ */
+      padding: 3px; background: var(--accent); margin: 0 auto 4px;
+    }
+    .story-ring-inner {
+      width: 100%; height: 100%; border-radius: 50%; /* અંદરથી એકદમ ગોળ */
+      background: var(--card); overflow: hidden;
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; color: var(--brand);
+    }
+    .story-ring-inner img, .story-ring-inner video { width: 100%; height: 100%; object-fit: cover; }
+    .story-name { font-size: 11px; color: var(--text); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  <!-- ==================== ભાગ નંબર 2: ડિઝાઇન (CSS - 2) ==================== -->
+    .post-card { background: var(--card); border-radius: 18px; overflow: hidden; margin-bottom: 14px; border: 1px solid var(--border); }
+    .post-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; font-weight: 700; font-size: 14px; }
+    .mode-badge { font-size: 11px; padding: 3px 9px; border-radius: 8px; background: rgba(14, 165, 233, 0.14); color: var(--brand); font-weight: 700; }
+    .post-media { width: 100%; max-height: 440px; object-fit: cover; display: block; background: #000; }
+    .post-body { padding: 12px 14px; }
+    .post-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
+    .action-left { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .icon-btn { background: none; border: none; color: var(--text); font-size: 15px; cursor: pointer; display: flex; align-items: center; gap: 4px; font-weight: 600; }
+    .comments-list { margin-top: 8px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 8px; }
+    .comment-row { display: flex; gap: 6px; margin-top: 8px; }
+    .chat-box { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .chat-msg { padding: 8px 12px; border-radius: 12px; background: rgba(14, 165, 233, 0.12); max-width: 82%; font-size: 14px; }
+    .chat-msg.me { align-self: flex-end; background: var(--accent); color: #fff; }
+    .profile-card { text-align: center; margin-bottom: 14px; }
+    .profile-avatar-wrap {
+      width: 76px; height: 76px; border-radius: 22px; padding: 4px;
+      background: var(--accent); margin: 0 auto 10px;
+    }
+    .profile-avatar {
+      width: 100%; height: 100%; border-radius: 50%; background: var(--card); color: var(--brand);
+      display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 900;
+    }
+    .stats-row { display: flex; justify-content: space-around; margin: 10px 0; font-size: 13px; color: var(--muted); }
+    .stats-row b { display: block; color: var(--text); font-size: 16px; }
+    .tabs-row { display: flex; gap: 8px; margin: 12px 0; }
+    .tab-btn { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-weight: 700; cursor: pointer; font-size: 13px; }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: transparent; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .grid-item { aspect-ratio: 1 / 1; overflow: hidden; border-radius: 12px; background: #000; position: relative; }
+    .grid-item img, .grid-item video { width: 100%; height: 100%; object-fit: cover; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
+    .modal-overlay.open { display: flex; }
+    .modal-box { width: 100%; max-width: 400px; background: var(--card); border-radius: 20px; padding: 20px; border: 1px solid var(--border); }
+    .type-bar { display: flex; justify-content: space-between; background: var(--bg); padding: 5px; border-radius: 14px; margin: 12px 0; font-size: 12px; font-weight: 700; }
+    .type-bar span { flex: 1; text-align: center; padding: 8px 4px; border-radius: 10px; cursor: pointer; color: var(--muted); }
+    .type-bar span.active { background: var(--accent); color: #fff; }
+    .preview-box { width: 100%; max-height: 220px; border-radius: 12px; overflow: hidden; background: #000; margin-bottom: 10px; display: none; }
+    .preview-box img, .preview-box video { width: 100%; max-height: 220px; object-fit: cover; display: block; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 8px; }
+    #upload-status { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 8px; }
+    #story-viewer .modal-box { max-width: 420px; padding: 12px; text-align: center; background: #000; color: #fff; }
+    #story-viewer-media img, #story-viewer-media video { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 12px; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+      background: var(--accent); border-top-left-radius: 20px; border-top-right-radius: 20px;
+      display: flex; justify-content: space-around; align-items: center; z-index: 30;
+      box-shadow: 0 -4px 16px rgba(14, 165, 233, 0.25);
+    }
+    .nav-btn {
+      background: none; border: none; color: rgba(255,255,255,0.8);
+      font-size: 10px; font-weight: 700; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 8px;
+    }
+    .nav-btn.active { color: #ffffff; }
+    .plus-btn {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: #ffffff; border: 3px solid #0ea5e9; color: #0284c7;
+      font-size: 26px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      margin-top: -22px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>  
+
+<!-- ==================== ભાગ નંબર 3: બધા પેજ (HTML) ==================== -->
+  <div id="login-screen">
+    <div class="panel-box">
+      <div class="logo" style="justify-content:center; margin-bottom:12px;">
+        <div class="logo-badge">N</div><span>N-gram</span>
+      </div>
+      <p style="text-align:center; color:var(--muted); margin-bottom:12px; font-size:14px;">તમારી આઈડી (યુઝરનેમ) લખીને શરૂ કરો</p>
+      <input type="text" id="login-username" class="input-field" placeholder="દા.ત. nagin_07" />
+      <button class="btn-gradient" onclick="loginUser()">શરૂ કરો</button>
+    </div>
+  </div>
+
+  <div id="app-screen" style="display:none;">
+    <header>
+      <div class="logo"><div class="logo-badge">N</div><span>N-gram</span></div>
+      <div class="header-actions">
+        <button class="btn-small" onclick="switchPage('chat')">💬 ગપશપ</button>
+        <button class="btn-small" onclick="switchPage('notify')">🔔</button>
+        <button class="btn-small" onclick="toggleTheme()">🌙</button>
+        <button class="btn-small" onclick="logoutUser()">બહાર</button>
+      </div>
+    </header>
+
+    <div id="page-home" class="page active">
+      <div id="stories-bar" class="stories-bar"></div>
+      <div id="feed-list"></div>
+    </div>
+
+    <div id="page-search" class="page">
+      <div class="panel-box">
+        <input type="text" id="search-input" class="input-field" placeholder="કોઈ પણ વ્યક્તિની આઈડી કે પોસ્ટ શોધો..." oninput="renderAll()" />
+        <div id="search-users" style="margin:8px 0;"></div>
+        <div id="search-grid" class="grid-3"></div>
+      </div>
+    </div>
+
+    <div id="page-reels" class="page"><div id="reels-list"></div></div>
+
+    <div id="page-chat" class="page">
+      <div class="panel-box">
+        <h3 style="margin-bottom:10px;">ગપશપ (બધા સાથે ચેટ)</h3>
+        <div id="chat-box" class="chat-box"></div>
+        <div class="comment-row">
+          <input type="text" id="chat-input" class="input-field" style="margin:0;" placeholder="મેસેજ લખો..." />
+          <button class="btn-small" onclick="sendChatMsg()">મોકલો</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="page-notify" class="page">
+      <div class="panel-box">
+        <h3 style="margin-bottom:10px;">તાજી એક્ટિવિટી</h3>
+        <div id="notify-list" style="font-size:14px; color:var(--muted);">હજુ કોઈ નવી એક્ટિવિટી નથી.</div>
+      </div>
+    </div>
+
+    <div id="page-profile" class="page">
+      <div class="panel-box">
+        <div class="profile-card">
+          <div class="profile-avatar-wrap"><div class="profile-avatar" id="profile-letter">N</div></div>
+          <div style="font-size:19px; font-weight:800;" id="profile-name">યુઝર</div>
+          <div style="font-size:13px; color:var(--muted); margin:4px 0;" id="profile-bio">N-gram યુઝર</div>
+          <div class="stats-row">
+            <div><b id="profile-count">0</b>પોસ્ટ</div>
+            <div><b id="profile-following">0</b>ફોલોઇંગ</div>
+            <div><b id="profile-users-count">0</b>સભ્યો</div>
+          </div>
+          <button class="btn-small" onclick="editBio()">બાયો બદલો</button>
+        </div>
+        <div class="tabs-row">
+          <button id="tab-all" class="tab-btn active" onclick="setProfileTab('all')">મારી પોસ્ટ</button>
+          <button id="tab-saved" class="tab-btn" onclick="setProfileTab('saved')">સેવ કરેલી</button>
+        </div>
+        <div id="profile-grid" class="grid-3"></div>
+      </div>
+    </div>
+
+    <div id="upload-modal" class="modal-overlay">
+      <div class="modal-box">
+        <h3 style="font-size:17px;">નવો ફોટો કે વીડિયો મૂકો</h3>
+        <div id="upload-type-bar" class="type-bar">
+          <span onclick="selectUploadMode('ઝલક', this)">ઝલક</span>
+          <span onclick="selectUploadMode('પોસ્ટ', this)">પોસ્ટ</span>
+          <span class="active" onclick="selectUploadMode('રીલ', this)">રીલ</span>
+        </div>
+        <div id="preview-box" class="preview-box"></div>
+        <div id="upload-status"></div>
+        <button class="btn-small" style="width:100%; margin-bottom:8px;" onclick="triggerGallery()">બીજી ફાઇલ પસંદ કરો</button>
+        <input type="text" id="caption-input" class="input-field" placeholder="કેપ્શન લખો..." />
+        <div class="modal-actions">
+          <button class="btn-cancel" onclick="closeUpload()">રદ કરો</button>
+          <button id="upload-submit-btn" class="btn-gradient" onclick="uploadMedia()">અપલોડ કરો</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="story-viewer" class="modal-overlay" onclick="closeStory()">
+      <div class="modal-box" onclick="event.stopPropagation()">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <b id="story-viewer-user">ઝલક</b>
+          <button class="btn-small" onclick="closeStory()">બંધ કરો</button>
+        </div>
+        <div id="story-viewer-media"></div>
+        <p id="story-viewer-caption" style="margin-top:8px; font-size:14px;"></p>
+      </div>
+    </div>
+
+    <input type="file" id="media-file" accept="image/*,video/*" style="display:none;" onchange="handleFilePicked(event)" />
+
+    <div class="bottom-nav">
+      <button id="nav-home" class="nav-btn active" onclick="switchPage('home')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v10h-5v-6h-2v6H6V11H3l9-8z"/></svg>
+        <span>હોમ</span>
+      </button>
+      <button id="nav-reels" class="nav-btn" onclick="switchPage('reels')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+          <polygon points="10 8 16 12 10 16 10 8" fill="currentColor"></polygon>
+        </svg>
+        <span>રીલ</span>
+      </button>
+      <button class="plus-btn" onclick="triggerGallery()">+</button>
+      <button id="nav-search" class="nav-btn" onclick="switchPage('search')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
+        <span>સર્ચ</span>
+      </button>
+      <button id="nav-profile" class="nav-btn" onclick="switchPage('profile')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+        <span>પ્રોફાઇલ</span>
+      </button>
+    </div>
+  </div>  
+
+  <!-- ==================== ભાગ નંબર 4: Firebase કનેક્શન (JavaScript - 1) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, deleteDoc, onSnapshot, query, orderBy,
+      doc, updateDoc, arrayUnion, increment, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+    import {
+      getStorage, ref, uploadBytes, getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-storage.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC8150En8wgIo6k7XiSd5r17yF8ftAY_GA",
+      authDomain: "n-gram-3d7cf.firebaseapp.com",
+      projectId: "n-gram-3d7cf",
+      storageBucket: "n-gram-3d7cf.firebasestorage.app",
+      messagingSenderId: "1046902292846",
+      appId: "1:1046902292846:web:f8c0634975aebd0c50017f",
+      measurementId: "G-7PRR2GY6K2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    let allItems = [], allUsers = [], currentUploadMode = 'રીલ';
+    let selectedFile = null, previewUrl = null, profileTab = 'all', selectedAudioUrl = '';
+
+    const getSavedIds = () => JSON.parse(localStorage.getItem('ngram_saved') || '[]');
+    const getFollowing = () => JSON.parse(localStorage.getItem('ngram_following') || '[]');
+
+    window.toggleFollow = (username) => {
+      const f = getFollowing(), i = f.indexOf(username);
+      if (i === -1) f.push(username); else f.splice(i, 1);
+      localStorage.setItem('ngram_following', JSON.stringify(f));
+      window.renderAll();
+    };
+
+    function checkLogin() {
+      const user = localStorage.getItem('ngram_user');
+      if (localStorage.getItem('ngram_theme') === 'dark') document.body.classList.add('dark');
+      if (user) {
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('app-screen').style.display = 'block';
+        document.getElementById('profile-name').textContent = user;
+        document.getElementById('profile-letter').textContent = user.charAt(0).toUpperCase();
+        document.getElementById('profile-bio').textContent = localStorage.getItem('ngram_bio') || 'N-gram યુઝર';
+        addDoc(collection(db, 'users'), { name: user, createdAt: serverTimestamp() }).catch(() => {});
+        listenPosts(); listenChats(); listenUsers();
+      } else {
+        document.getElementById('login-screen').style.display = 'flex';
+        document.getElementById('app-screen').style.display = 'none';
+      }
+    }
+
+    window.loginUser = () => {
+      const name = document.getElementById('login-username').value.trim();
+      if (!name) return alert('કૃપા કરીને તમારું યુઝરનેમ લખો.');
+      localStorage.setItem('ngram_user', name);
+      checkLogin();
+    };
+    window.logoutUser = () => { localStorage.removeItem('ngram_user'); checkLogin(); };
+    window.toggleTheme = () => {
+      document.body.classList.toggle('dark');
+      localStorage.setItem('ngram_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+    };
+    window.editBio = () => {
+      const next = prompt('નવો બાયો લખો:', localStorage.getItem('ngram_bio') || '');
+      if (next !== null) {
+        localStorage.setItem('ngram_bio', next.trim() || 'N-gram યુઝર');
+        document.getElementById('profile-bio').textContent = localStorage.getItem('ngram_bio');
+      }
+    };
+    window.switchPage = (page) => {
+      ['home', 'search', 'reels', 'chat', 'notify', 'profile'].forEach(p => {
+        const el = document.getElementById('page-' + p); if (el) el.classList.toggle('active', p === page);
+        const nav = document.getElementById('nav-' + p); if (nav) nav.classList.toggle('active', p === page);
+      });
+    };
+    window.setProfileTab = (tab) => {
+      profileTab = tab;
+      document.getElementById('tab-all').classList.toggle('active', tab === 'all');
+      document.getElementById('tab-saved').classList.toggle('active', tab === 'saved');
+      window.renderAll();
+    };
+    window.viewUserProfile = (username) => {
+      document.getElementById('search-input').value = username;
+      window.switchPage('search'); window.renderAll();
+    };
+    window.triggerGallery = () => { const i = document.getElementById('media-file'); i.value = ''; i.click(); };
+    window.handleFilePicked = (e) => {
+      const file = e.target.files && e.target.files[0]; if (!file) return;
+      selectedFile = file; if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(file);
+      const box = document.getElementById('preview-box'); box.style.display = 'block';
+      box.innerHTML = file.type.startsWith('image/') ? `<img src="${previewUrl}" />` : `<video src="${previewUrl}" controls muted playsinline></video>`;
+      document.getElementById('upload-modal').classList.add('open');
+    };
+    window.selectUploadMode = (mode, el) => {
+      currentUploadMode = mode;
+      document.querySelectorAll('#upload-type-bar span').forEach(s => s.classList.remove('active'));
+      el.classList.add('active');
+    };
+    window.useAudio = (url) => {
+      selectedAudioUrl = url || '';
+      alert('ગીત પસંદ થઈ ગયું છે! હવે નવો ફોટો કે વીડિયો પસંદ કરો.');
+      window.triggerGallery();
+    };
+    window.closeUpload = () => {
+      document.getElementById('upload-modal').classList.remove('open');
+      document.getElementById('caption-input').value = '';
+      document.getElementById('upload-status').textContent = '';
+      document.getElementById('preview-box').style.display = 'none';
+      document.getElementById('preview-box').innerHTML = '';
+      selectedFile = null;
+    };
+
+<!-- ==================== ભાગ નંબર 5: અપલોડ, ડિલીટ અને ફીડ (JavaScript - 2) ==================== -->
+    window.uploadMedia = async () => {
+      if (!selectedFile) return alert('પહેલા ફોટો કે વીડિયો પસંદ કરો.');
+      const btn = document.getElementById('upload-submit-btn'), status = document.getElementById('upload-status');
+      btn.disabled = true; status.textContent = 'અપલોડ થઈ રહ્યું છે...';
+      try {
+        const storageRef = ref(storage, `posts/${Date.now()}_${selectedFile.name}`);
+        await uploadBytes(storageRef, selectedFile);
+        const mediaUrl = await getDownloadURL(storageRef);
+        await addDoc(collection(db, 'posts'), {
+          user: localStorage.getItem('ngram_user') || 'યુઝર', mode: currentUploadMode,
+          mediaType: selectedFile.type.startsWith('image/') ? 'image' : 'video',
+          mediaUrl, audioUrl: selectedAudioUrl, caption: document.getElementById('caption-input').value.trim(),
+          likes: 0, comments: [], createdAt: serverTimestamp()
+        });
+        selectedAudioUrl = ''; window.closeUpload(); window.switchPage('home');
+      } catch (err) { status.textContent = 'ભૂલ આવી: Firebase Storage/Firestore Rules ચેક કરો.'; console.error(err); }
+      finally { btn.disabled = false; }
+    };
+    window.deletePost = async (id) => {
+      if (!confirm('આ પોસ્ટ ડિલીટ કરવી છે?')) return;
+      try { await deleteDoc(doc(db, 'posts', id)); } catch (err) { alert('ડિલીટમાં ભૂલ આવી.'); }
+    };
+    window.sharePost = (url) => {
+      if (navigator.share) navigator.share({ title: 'N-gram', url }).catch(() => {});
+      else { navigator.clipboard.writeText(url); alert('લિંક કોપી થઈ ગઈ છે!'); }
+    };
+    window.toggleLike = async (id) => { try { await updateDoc(doc(db, 'posts', id), { likes: increment(1) }); } catch (e) {} };
+    window.toggleSave = (id) => {
+      const s = getSavedIds(), i = s.indexOf(id);
+      if (i === -1) s.push(id); else s.splice(i, 1);
+      localStorage.setItem('ngram_saved', JSON.stringify(s)); window.renderAll();
+    };
+    window.addComment = async (id) => {
+      const inp = document.getElementById('comment-input-' + id), text = inp ? inp.value.trim() : '';
+      if (!text) return;
+      try {
+        await updateDoc(doc(db, 'posts', id), { comments: arrayUnion({ user: localStorage.getItem('ngram_user') || 'યુઝર', text }) });
+        inp.value = '';
+      } catch (e) {}
+    };
+    window.sendChatMsg = async () => {
+      const inp = document.getElementById('chat-input'), text = inp ? inp.value.trim() : '';
+      if (!text) return;
+      try {
+        await addDoc(collection(db, 'chats'), { user: localStorage.getItem('ngram_user') || 'યુઝર', text, createdAt: serverTimestamp() });
+        inp.value = '';
+      } catch (e) {}
+    };
+    function listenChats() {
+      const me = localStorage.getItem('ngram_user') || '';
+      onSnapshot(query(collection(db, 'chats'), orderBy('createdAt', 'asc')), (snap) => {
+        const box = document.getElementById('chat-box'); if (!box) return;
+        box.innerHTML = snap.docs.map(d => {
+          const m = d.data();
+          return `<div class="${m.user === me ? 'chat-msg me' : 'chat-msg'}"><small style="opacity:0.8; display:block;">${m.user}</small>${m.text}</div>`;
+        }).join('');
+        box.scrollTop = box.scrollHeight;
+      });
+    }
+    function listenUsers() {
+      onSnapshot(collection(db, 'users'), (snap) => {
+        allUsers = [...new Set(snap.docs.map(d => d.data().name).filter(Boolean))];
+        const uc = document.getElementById('profile-users-count'); if (uc) uc.textContent = `${allUsers.length}`;
+        window.renderAll();
+      });
+    }
+    function listenPosts() {
+      onSnapshot(query(collection(db, 'posts'), orderBy('createdAt', 'desc')), (snap) => {
+        allItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        window.renderAll();
+      });
+    }
+    window.openStory = (id) => {
+      const item = allItems.find(x => x.id === id); if (!item) return;
+      const me = localStorage.getItem('ngram_user') || '';
+      document.getElementById('story-viewer-user').textContent = item.user;
+      document.getElementById('story-viewer-caption').textContent = item.caption || '';
+      const delBtn = item.user === me ? `<button class="btn-small" style="color:#f87171; margin-top:8px;" onclick="deletePost('${item.id}'); closeStory();">🗑️ ડિલીટ</button>` : '';
+      document.getElementById('story-viewer-media').innerHTML = (item.mediaType === 'image' ? `<img src="${item.mediaUrl}" />` : `<video src="${item.mediaUrl}" controls autoplay playsinline></video>`) + delBtn;
+      document.getElementById('story-viewer').classList.add('open');
+    };
+    window.closeStory = () => {
+      document.getElementById('story-viewer').classList.remove('open');
+      document.getElementById('story-viewer-media').innerHTML = '';
+    };
+    function makeCardHtml(item) {
+      const me = localStorage.getItem('ngram_user') || '', saved = getSavedIds().includes(item.id), isMine = item.user === me;
+      const isF = getFollowing().includes(item.user);
+      const mediaHtml = item.mediaType === 'image' ? `<img class="post-media" src="${item.mediaUrl}" />` : `<video class="post-media" src="${item.mediaUrl}" ${item.audioUrl ? 'muted' : ''} controls playsinline></video>`;
+      const audioHtml = item.audioUrl ? `<audio src="${item.audioUrl}" controls style="width:100%; height:36px; margin-top:6px;"></audio>` : '';
+      const audioBtn = item.mediaType === 'video' ? `<button class="btn-small" onclick="useAudio('${item.mediaUrl}')">🎵 આ ગીત વાપરો</button>` : '';
+      const delBtn = isMine ? `<button class="icon-btn" onclick="deletePost('${item.id}')">🗑️</button>` : `<button class="btn-follow ${isF ? 'following' : ''}" onclick="toggleFollow('${item.user}')">${isF ? 'ફોલોઇંગ' : 'ફોલો'}</button>`;
+      const comments = (item.comments || []).map(c => `<div><b>${c.user}:</b> ${c.text}</div>`).join('');
+      return `
+        <div class="post-card">
+          <div class="post-head">
+            <span style="cursor:pointer;" onclick="viewUserProfile('${item.user}')">${item.user}</span>
+            <div style="display:flex; gap:6px; align-items:center;"><span class="mode-badge">${item.mode || 'રીલ'}</span>${delBtn}</div>
+          </div>
+          ${mediaHtml}
+          <div class="post-body">
+            ${audioHtml}
+            <div class="post-actions">
+              <div class="action-left">
+                <button class="icon-btn" onclick="toggleLike('${item.id}')">❤️ <span>${item.likes || 0}</span></button>
+                <span style="font-size:13px; color:var(--muted);">💬 ${(item.comments || []).length}</span>
+                <button class="icon-btn" onclick="sharePost('${item.mediaUrl}')">📤</button>
+                ${audioBtn}
+              </div>
+              <button class="icon-btn" onclick="toggleSave('${item.id}')">${saved ? '🔖' : '📑'}</button>
+            </div>
+            ${item.caption ? `<div style="font-size:14px; margin-bottom:6px;">${item.caption}</div>` : ''}
+            <div class="comments-list">
+              ${comments}
+              <div class="comment-row">
+                <input type="text" id="comment-input-${item.id}" class="input-field" style="margin:0; padding:8px 10px;" placeholder="કમેન્ટ લખો..." />
+                <button class="btn-small" onclick="addComment('${item.id}')">મોકલો</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+    window.renderAll = () => {
+      const me = localStorage.getItem('ngram_user') || '', savedIds = getSavedIds(), following = getFollowing();
+      const fc = document.getElementById('profile-following'); if (fc) fc.textContent = `${following.length}`;
+
+      const myBtn = `<div class="story-item" onclick="triggerGallery()"><div class="story-ring" style="background:var(--border);"><div class="story-ring-inner">+</div></div><div class="story-name">તમારી ઝલક</div></div>`;
+      const otherUsersHtml = allUsers.filter(u => u !== me).map(u => `<div class="story-item" onclick="viewUserProfile('${u}')"><div class="story-ring"><div class="story-ring-inner">${u.charAt(0).toUpperCase()}</div></div><div class="story-name">${u}</div></div>`).join('');
+      document.getElementById('stories-bar').innerHTML = myBtn + otherUsersHtml;
+
+      const feedPosts = allItems.filter(x => x.mode !== 'ઝલક');
+      document.getElementById('feed-list').innerHTML = feedPosts.length ? feedPosts.map(makeCardHtml).join('') : `<div class="panel-box" style="text-align:center; color:var(--muted);">હજુ કોઈ પોસ્ટ નથી. નીચે <b>+</b> દબાવીને શરૂ કરો.</div>`;
+
+      const reels = allItems.filter(x => x.mode === 'રીલ' || x.mediaType === 'video');
+      document.getElementById('reels-list').innerHTML = reels.length ? reels.map(makeCardHtml).join('') : `<div class="panel-box" style="text-align:center; color:var(--muted);">હજુ કોઈ રીલ નથી.</div>`;
+
+      const q = (document.getElementById('search-input').value || '').toLowerCase().trim();
+      const matchedUsers = allUsers.filter(u => !q || u.toLowerCase().includes(q));
+      const uBox = document.getElementById('search-users');
+      if (uBox) uBox.innerHTML = matchedUsers.length ? matchedUsers.map(u => {
+        const isF = following.includes(u);
+        return `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px solid var(--border);"><div onclick="viewUserProfile('${u}')" style="display:flex; align-items:center; gap:10px; cursor:pointer;"><div style="width:36px; height:36px; border-radius:12px; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800;">${u.charAt(0).toUpperCase()}</div><b>${u}</b></div>${u !== me ? `<button class="btn-follow ${isF ? 'following' : ''}" onclick="toggleFollow('${u}')">${isF ? 'ફોલોઇંગ' : 'ફોલો'}</button>` : ''}</div>`;
+      }).join('') : `<div style="font-size:13px; color:var(--muted);">આ નામની આઈડી મળી નથી.</div>`;
+
+      const filtered = allItems.filter(x => !q || (x.caption || '').toLowerCase().includes(q) || (x.user || '').toLowerCase().includes(q));
+      document.getElementById('search-grid').innerHTML = filtered.map(item => `<div class="grid-item">${item.mediaType === 'image' ? `<img src="${item.mediaUrl}" />` : `<video src="${item.mediaUrl}" muted playsinline></video>`}</div>`).join('');
+
+      const myPosts = allItems.filter(x => x.user === me);
+      document.getElementById('profile-count').textContent = `${myPosts.length}`;
+      const pItems = profileTab === 'saved' ? allItems.filter(x => savedIds.includes(x.id)) : myPosts;
+      document.getElementById('profile-grid').innerHTML = pItems.map(item => `<div class="grid-item">${item.mediaType === 'image' ? `<img src="${item.mediaUrl}" />` : `<video src="${item.mediaUrl}" muted playsinline></video>`}</div>`).join('');
+
+      const notif = document.getElementById('notify-list');
+      if (notif) notif.innerHTML = allItems.slice(0, 8).map(p => `<div style="padding:6px 0; border-bottom:1px solid var(--border);"><b>${p.user}</b> એ નવી ${p.mode} શેર કરી છે.</div>`).join('') || 'હજુ કોઈ નવી એક્ટિવિટી નથી.';
+    };
+
+    checkLogin();
+  </script>
+</body>
+</html>    
 
