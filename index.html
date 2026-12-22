@@ -572,6 +572,22 @@
     if (pLet) pLet.textContent = name.charAt(0).toUpperCase();
   }
   </script>
+  <script>
+  // પેજ ખુલે ત્યારે સીધું ચેક કરશે કે યુઝર પહેલેથી લોગિન છે કે નહીં
+  (function() {
+    var savedUser = localStorage.getItem('ngram_user');
+    if (savedUser) {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app-screen').style.display = 'block';
+      var pName = document.getElementById('profile-name');
+      var pLet = document.getElementById('profile-letter');
+      var pBio = document.getElementById('profile-bio');
+      if (pName) pName.textContent = savedUser;
+      if (pLet) pLet.textContent = savedUser.charAt(0).toUpperCase();
+      if (pBio) pBio.textContent = localStorage.getItem('ngram_bio') || 'N-gram યુઝર';
+    }
+  })();
+      </script>
 </body>
 </html>    
 
