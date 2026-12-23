@@ -625,6 +625,28 @@
     }
   }
   </script>
+  <script>
+  // દરેક પેજ બદલાય ત્યારે તેને સેવ કરી લેશે
+  var oldSwitchPage = window.switchPage;
+  window.switchPage = function(page) {
+    localStorage.setItem('ngram_last_page', page);
+    if (typeof oldSwitchPage === 'function') oldSwitchPage(page);
+    ['home', 'search', 'reels', 'chat', 'notify', 'profile'].forEach(function(p) {
+      var el = document.getElementById('page-' + p);
+      if (el) el.classList.toggle('active', p === page);
+      var nav = document.getElementById('nav-' + p);
+      if (nav) nav.classList.toggle('active', p === page);
+    });
+  };
+
+  // પેજ રિફ્રેશ થાય ત્યારે છેલ્લું ખુલેલું પેજ જ પાછું બતાવશે
+  (function() {
+    var last = localStorage.getItem('ngram_last_page');
+    if (last && localStorage.getItem('ngram_user')) {
+      window.switchPage(last);
+    }
+  })();
+  </script>
 </body>
 </html>    
 
