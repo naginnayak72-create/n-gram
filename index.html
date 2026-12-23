@@ -647,6 +647,103 @@
     }
   })();
   </script>
+  <script>
+  (function() {
+    var pLetter = document.getElementById('profile-letter');
+    var pName = document.getElementById('profile-name');
+    var pBio = document.getElementById('profile-bio');
+    if (!pLetter || !pName) return;
+
+    // 1. પ્રોફાઇલ ફોટો (DP) મૂકવા અને સેવ કરવા માટે
+    var dpInput = document.createElement('input');
+    dpInput.type = 'file';
+    dpInput.accept = 'image/*';
+    dpInput.style.display = 'none';
+    document.body.appendChild(dpInput);
+
+    pLetter.style.cursor = 'pointer';
+    pLetter.style.overflow = 'hidden';
+    pLetter.style.backgroundSize = 'cover';
+    pLetter.style.backgroundPosition = 'center';
+    pLetter.title = 'ફોટો બદલવા માટે ક્લિક કરો';
+
+    var savedDP = localStorage.getItem('ngram_dp');
+    if (savedDP) {
+      pLetter.textContent = '';
+      pLetter.style.backgroundImage = 'url(' + savedDP + ')';
+    }
+
+    pLetter.addEventListener('click', function() {
+      dpInput.value = '';
+      dpInput.click();
+    });
+
+    dpInput.addEventListener('change', function() {
+      var file = dpInput.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var img = new Image();
+        img.onload = function() {
+          var canvas = document.createElement('canvas');
+          var size = 250;
+          canvas.width = size;
+          canvas.height = size;
+          var ctx = canvas.getContext('2d');
+          var minSide = Math.min(img.width, img.height);
+          var sx = (img.width - minSide) / 2;
+          var sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          var dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          localStorage.setItem('ngram_dp', dataUrl);
+          pLetter.textContent = '';
+          pLetter.style.backgroundImage = 'url(' + dataUrl + ')';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // 2. આઈડી (નામ અને બાયો) એડિટ કરવા માટેનું બટન
+    var editBtn = document.createElement('button');
+    editBtn.textContent = '✏️ આઈડી એડિટ કરો';
+    editBtn.className = 'btn-small';
+    editBtn.style.marginTop = '8px';
+    editBtn.style.padding = '6px 14px';
+    editBtn.style.borderRadius = '8px';
+    editBtn.style.cursor = 'pointer';
+
+    editBtn.addEventListener('click', function() {
+      var currentName = localStorage.getItem('ngram_user') || pName.textContent || '';
+      var newName = prompt('નવું નામ / આઈડી લખો:', currentName);
+      if (newName !== null && newName.trim() !== '') {
+        newName = newName.trim();
+        localStorage.setItem('ngram_user', newName);
+        pName.textContent = newName;
+        if (!localStorage.getItem('ngram_dp')) {
+          pLetter.textContent = newName.charAt(0).toUpperCase();
+        }
+      }
+
+      if (pBio) {
+        var currentBio = localStorage.getItem('ngram_bio') || pBio.textContent || '';
+        var newBio = prompt('નવો બાયો લખો:', currentBio);
+        if (newBio !== null) {
+          var finalBio = newBio.trim() || 'N-gram યુઝર';
+          localStorage.setItem('ngram_bio', finalBio);
+          pBio.textContent = finalBio;
+        }
+      }
+    });
+
+    // પ્રોફાઇલ બાયો કે નામની તરત નીચે બટન ઉમેરો
+    if (pBio && pBio.parentNode) {
+      pBio.parentNode.insertBefore(editBtn, pBio.nextSibling);
+    } else if (pName.parentNode) {
+      pName.parentNode.insertBefore(editBtn, pName.nextSibling);
+    }
+  })();
+  </script>
 </body>
 </html>    
 
