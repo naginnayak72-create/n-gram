@@ -582,6 +582,49 @@
     }
   })();
       </script>
+  <script>
+  // બધા મુખ્ય બટનોને તરત જ ચાલુ કરવા માટે (Module Error હોય તો પણ ચાલશે)
+  function switchPage(page) {
+    ['home', 'search', 'reels', 'chat', 'notify', 'profile'].forEach(function(p) {
+      var el = document.getElementById('page-' + p);
+      if (el) el.classList.toggle('active', p === page);
+      var nav = document.getElementById('nav-' + p);
+      if (nav) nav.classList.toggle('active', p === page);
+    });
+  }
+
+  function triggerGallery() {
+    var i = document.getElementById('media-file');
+    if (i) { i.value = ''; i.click(); }
+  }
+
+  function closeUpload() {
+    var m = document.getElementById('upload-modal');
+    if (m) m.classList.remove('open');
+  }
+
+  function logoutUser() {
+    localStorage.removeItem('ngram_user');
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('app-screen').style.display = 'none';
+  }
+
+  function setProfileTab(tab) {
+    var tAll = document.getElementById('tab-all');
+    var tSaved = document.getElementById('tab-saved');
+    if (tAll) tAll.classList.toggle('active', tab === 'all');
+    if (tSaved) tSaved.classList.toggle('active', tab === 'saved');
+  }
+
+  function editBio() {
+    var next = prompt('નવો બાયો લખો:', localStorage.getItem('ngram_bio') || '');
+    if (next !== null) {
+      localStorage.setItem('ngram_bio', next.trim() || 'N-gram યુઝર');
+      var b = document.getElementById('profile-bio');
+      if (b) b.textContent = localStorage.getItem('ngram_bio');
+    }
+  }
+  </script>
 </body>
 </html>    
 
