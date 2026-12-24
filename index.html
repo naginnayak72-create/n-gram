@@ -395,7 +395,7 @@
       if (!selectedFile) return alert('પહેલા ફોટો કે વીડિયો પસંદ કરો.');
       const btn = document.getElementById('upload-submit-btn'), status = document.getElementById('upload-status');
       btn.disabled = true; status.textContent = 'અપલોડ થઈ રહ્યું છે...';
-      try {
+      try { alert('અપલોડ શરૂ થયું છે...');
         const mediaUrl = await uploadToCloudinary(selectedFile);
 if (!mediaUrl) throw new Error('અપલોડ નિષ્ફળ ગયું');
         await addDoc(collection(db, 'posts'), {
@@ -405,6 +405,7 @@ if (!mediaUrl) throw new Error('અપલોડ નિષ્ફળ ગયું'
           likes: 0, comments: [], createdAt: serverTimestamp()
         });
         selectedAudioUrl = ''; window.closeUpload(); window.switchPage('home');
+        } catch (err) { status.textContent = ... }} catch (err) { alert('ભૂલ આવી: ' + err.message); status.textContent = 'ભૂલ: ' + err.message; }
       } catch (err) { status.textContent = 'ભૂલ આવી: Firebase Storage/Firestore Rules ચેક કરો.'; console.error(err); }
       finally { btn.disabled = false; }
     };
