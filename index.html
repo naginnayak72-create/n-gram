@@ -396,9 +396,8 @@
       const btn = document.getElementById('upload-submit-btn'), status = document.getElementById('upload-status');
       btn.disabled = true; status.textContent = 'અપલોડ થઈ રહ્યું છે...';
       try {
-        const storageRef = ref(storage, `posts/${Date.now()}_${selectedFile.name}`);
-        await uploadBytes(storageRef, selectedFile);
-        const mediaUrl = await getDownloadURL(storageRef);
+        const mediaUrl = await uploadToCloudinary(selectedFile);
+if (!mediaUrl) throw new Error('અપલોડ નિષ્ફળ ગયું');
         await addDoc(collection(db, 'posts'), {
           user: localStorage.getItem('ngram_user') || 'યુઝર', mode: currentUploadMode,
           mediaType: selectedFile.type.startsWith('image/') ? 'image' : 'video',
